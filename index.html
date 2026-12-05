@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centrum rozrywki i minigier</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: rgb(255, 255, 255);
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 30px 15px;
+    }
+
+    .sekcja {
+      background-color: #1e1e1e;
+      border-radius: 15px;
+      padding: 24px;
+      max-width: 800px;
+      margin: 20px auto;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    h2, h3 {
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    .opis {
+      margin-top: 0;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .obrazek {
+      width: 300px;
+      max-width: 100%;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto 20px auto;
+    }
+
+    .kafelek {
+      display: inline-block;
+      padding: 12px 24px;
+      margin: 8px;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .kafelek:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    .przycisk-gry {
+      display: inline-block;
+      padding: 14px 28px;
+      margin: 10px;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 18px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .przycisk-gry:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    /* Kolory kafelków do oglądania */
+    .yt { background-color: #ff0000; color: white; }
+    .netflix { background-color: #e50914; color: white; }
+    .tiktok { background-color: #000000; color: white; border: 1px solid #25f4ee; }
+    .twitch { background-color: #9146ff; color: white; }
+    .disney { background-color: #113ccf; color: white; }
+    .kick { background-color: #53fc18; color: black; }
+    .max { background-color: #002be7; color: white; }
+    .prime { background-color: #00a8e1; color: white; }
+    .crunchyroll { background-color: #f47521; color: white; }
+    .cda { background-color: #d9232e; color: white; }
+    .player { background-color: #0072ce; color: white; }
+
+    /* Kolory przycisków gier */
+    .gra-kropki { background-color: #ef4444; color: white; }
+    .gra-labirynt { background-color: #22c55e; color: black; }
+    .gra-memory { background-color: #eab308; color: black; }
+  </style>
+</head>
+<body>
+
+  <div class="sekcja">
+    <h1>Witam na stronie do minigier</h1>
+    <p class="opis">Strona do zabicia czasu, w której będą gry, a także linki do stron.</p>
+    <img src="images.jpg" alt="Neonowy pad do gier" class="obrazek">
+  </div>
+
+  <div class="sekcja">
+    <h2>Strefa gier</h2>
+    <p class="opis">Gra numer 1 – czerwone kropki oraz pozostałe minigry:</p>
+    <a href="web.html" class="przycisk-gry gra-kropki">Czerwone kropki</a>
+    <a href="labirynt.html" class="przycisk-gry gra-labirynt">Zagraj w Labirynt</a>
+    <a href="memory.html" class="przycisk-gry gra-memory">Zagraj w Neon Memory</a>
+  </div>
+
+  <div class="sekcja">
+    <h3>Szybkie linki do oglądania:</h3>
+    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="kafelek yt">YouTube</a>
+    <a href="https://netflix.com" target="_blank" rel="noopener noreferrer" class="kafelek netflix">Netflix</a>
+    <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="kafelek tiktok">TikTok</a>
+    <a href="https://twitch.tv" target="_blank" rel="noopener noreferrer" class="kafelek twitch">Twitch</a>
+    <a href="https://disneyplus.com" target="_blank" rel="noopener noreferrer" class="kafelek disney">Disney+</a>
+    <a href="https://kick.com" target="_blank" rel="noopener noreferrer" class="kafelek kick">Kick</a>
+    <a href="https://max.com" target="_blank" rel="noopener noreferrer" class="kafelek max">Max</a>
+    <a href="https://primevideo.com" target="_blank" rel="noopener noreferrer" class="kafelek prime">Prime Video</a>
+    <a href="https://crunchyroll.com" target="_blank" rel="noopener noreferrer" class="kafelek crunchyroll">Crunchyroll</a>
+    <a href="https://cda.pl" target="_blank" rel="noopener noreferrer" class="kafelek cda">CDA.pl</a>
+    <a href="https://player.pl" target="_blank" rel="noopener noreferrer" class="kafelek player">Player.pl</a>
+  </div>
+
+</body>
+</html>

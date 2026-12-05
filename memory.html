@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Neon Memory - 10 Leveli</title>
+</head>
+<body style="background-color: #121212; color: white; font-family: Arial; text-align: center; margin: 0; user-select: none;">
+
+    <!-- Górny pasek z wynikami -->
+    <div style="padding: 15px; background-color: #1e1e1e; border-bottom: 2px solid #333;">
+        <h2 style="margin: 0;">Level: <span id="nrLevelu" style="color: #3b82f6;">1 / 10</span> | Czas: <span id="czas" style="color: #eab308;">0.0</span>s | Ruchy: <span id="ruchy" style="color: #22c55e;">0</span></h2>
+        <div style="margin-top: 8px;">
+            <a href="index.html" style="color: #3b82f6; text-decoration: none; font-weight: bold; margin-right: 20px;">← Wróć na stronę główną</a>
+            <button onclick="pokazMenu()" style="background-color: #333; color: white; border: 1px solid #555; padding: 5px 12px; border-radius: 5px; cursor: pointer;">Zmień trudność</button>
+        </div>
+    </div>
+
+    <!-- Ekran wyboru poziomu trudności -->
+    <div id="menuTrudnosci" style="max-width: 500px; margin: 60px auto; background-color: #1e1e1e; padding: 30px; border-radius: 16px; border: 1px solid #333;">
+        <h1 style="margin-top: 0;">Neon Memory (10 Leveli)</h1>
+        <p style="color: #a1a1aa; margin-bottom: 25px;">Odkrywaj pary takich samych symboli jak najszybciej. Z każdym levelem przybywa kart!</p>
+        
+        <button onclick="startGry('latwy')" style="display: block; width: 100%; padding: 15px; margin-bottom: 12px; font-size: 18px; font-weight: bold; background-color: #22c55e; color: black; border: none; border-radius: 10px; cursor: pointer;">
+            ŁATWY (Start od 4 kart)
+        </button>
+        <button onclick="startGry('sredni')" style="display: block; width: 100%; padding: 15px; margin-bottom: 12px; font-size: 18px; font-weight: bold; background-color: #eab308; color: black; border: none; border-radius: 10px; cursor: pointer;">
+            ŚREDNI (Start od 8 kart)
+        </button>
+        <button onclick="startGry('trudny')" style="display: block; width: 100%; padding: 15px; font-size: 18px; font-weight: bold; background-color: #ef4444; color: white; border: none; border-radius: 10px; cursor: pointer;">
+            TRUDNY (Start od 12 kart)
+        </button>
+    </div>
+
+    <!-- Plansza z kartami -->
+    <div id="plansza" style="display: none; max-width: 720px; margin: 30px auto; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 10px;"></div>
+
+    <!-- Ekran końcowy po 10 levelach -->
+    <div id="ekranWygranej" style="display: none; max-width: 500px; margin: 60px auto; background-color: #1e1e1e; padding: 30px; border-radius: 16px; border: 2px solid #eab308;">
+        <h1 style="color: #eab308; margin-top: 0;">GRATULACJE!</h1>
+        <p style="font-size: 18px;">Ukończyłeś wszystkie <strong>10 leveli</strong>!</p>
+        <h2 id="podsumowanie" style="color: #22c55e;"></h2>
+        <button onclick="pokazMenu()" style="margin-top: 20px; padding: 15px 30px; font-size: 18px; font-weight: bold; background-color: #3b82f6; color: white; border: none; border-radius: 10px; cursor: pointer;">
+            Zagraj jeszcze raz
+        </button>
+    </div>
+
+    <script>
+        const symbole = ["🎮", "🚀", "⚡", "🔥", "💎", "👾", "🎧", "🏆", "🎯", "🎲", "🛸", "🐉", "🍕", "🎸", "⚽", "🚗"];
+        let trudnosc = "latwy";
+        let level = 1;
+        let maxLeveli = 10;
+        let czas = 0;
+        let ruchy = 0;
+        let stoper = null;
+        let odkryteKarty = [];
+        let trafionePary = 0;
+        let liczbaParNaLevelu = 0;
+        let blokadaKlikania = false;
+
+        function pokazMenu() {
+            clearInterval(stoper);
+            stoper = null;
+            document.getElementById("menuTrudnosci").style.display = "block";
+            document.getElementById("plansza").style.display = "none";
+            document.getElementById("ekranWygranej").style.display = "none";
+        }
+
+        function startGry(wybranaTrudnosc) {
+            trudnosc = wybranaTrudnosc;
+            level = 1;
+            czas = 0;
+            ruchy = 0;
+            document.getElementById("czas").innerText = "0.0";
+            document.getElementById("ruchy").innerText = "0";
+            document.getElementById("menuTrudnosci").style.display = "none";
+            document.getElementById("ekranWygranej").style.display = "none";
+            document.getElementById("plansza").style.display = "flex";
+
+            if (stoper) clearInterval(stoper);
+            stoper = setInterval(() => {
+                czas += 0.1;
+                document.getElementById("czas").innerText = czas.toFixed(1);
+            }, 100);
+
+            zaladujLevel();
+        }
+
+        function zaladujLevel() {
+            document.getElementById("nrLevelu").innerText = level + " / " + maxLeveli;
+            const plansza = document.getElementById("plansza");
+            plansza.innerHTML = "";
+            odkryteKarty = [];
+            trafionePary = 0;
+            blokadaKlikania = false;
+
+            let startowePary = 2;
+            if (trudnosc === "sredni") startowePary = 4;
+            if (trudnosc === "trudny") startowePary = 6;
+
+            liczbaParNaLevelu = Math.min(startowePary + (level - 1), symbole.length);
+            let wybrane = symbole.slice(0, liczbaParNaLevelu);
+            let talia = [...wybrane, ...wybrane].sort(() => Math.random() - 0.5);
+
+            talia.forEach((symbol) => {
+                const karta = document.createElement("div");
+                karta.dataset.symbol = symbol;
+                karta.innerText = "?";
+                karta.style.cssText = "width: 85px; height: 85px; background-color: #27272a; border: 2px solid #3b82f6; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; color: #3b82f6; cursor: pointer; transition: 0.2s;";
+                
+                karta.onclick = () => kliknijKarte(karta);
+                plansza.appendChild(karta);
+            });
+        }
+
+        function kliknijKarte(karta) {
+            if (blokadaKlikania || karta.classList.contains("odkryta") || karta.classList.contains("trafiona")) return;
+
+            karta.classList.add("odkryta");
+            karta.innerText = karta.dataset.symbol;
+            karta.style.backgroundColor = "#1e1e1e";
+            karta.style.borderColor = "#eab308";
+            odkryteKarty.push(karta);
+
+            if (odkryteKarty.length === 2) {
+                ruchy++;
+                document.getElementById("ruchy").innerText = ruchy;
+                blokadaKlikania = true;
+
+                const [k1, k2] = odkryteKarty;
+                if (k1.dataset.symbol === k2.dataset.symbol) {
+                    k1.classList.add("trafiona");
+                    k2.classList.add("trafiona");
+                    k1.style.borderColor = "#22c55e";
+                    k2.style.borderColor = "#22c55e";
+                    k1.style.backgroundColor = "#14532d";
+                    k2.style.backgroundColor = "#14532d";
+                    odkryteKarty = [];
+                    blokadaKlikania = false;
+                    trafionePary++;
+
+                    if (trafionePary === liczbaParNaLevelu) {
+                        setTimeout(() => {
+                            if (level < maxLeveli) {
+                                level++;
+                                zaladujLevel();
+                            } else {
+                                clearInterval(stoper);
+                                document.getElementById("plansza").style.display = "none";
+                                document.getElementById("ekranWygranej").style.display = "block";
+                                document.getElementById("podsumowanie").innerText = "Czas: " + czas.toFixed(1) + "s | Ruchy: " + ruchy;
+                            }
+                        }, 500);
+                    }
+                } else {
+                    setTimeout(() => {
+                        k1.classList.remove("odkryta");
+                        k2.classList.remove("odkryta");
+                        k1.innerText = "?";
+                        k2.innerText = "?";
+                        k1.style.backgroundColor = "#27272a";
+                        k2.style.backgroundColor = "#27272a";
+                        k1.style.borderColor = "#3b82f6";
+                        k2.style.borderColor = "#3b82f6";
+                        odkryteKarty = [];
+                        blokadaKlikania = false;
+                    }, 650);
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>

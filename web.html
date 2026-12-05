@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Zabijacz Czasu - Złap Cel</title>
+</head>
+<body style="background-color: #121212; color: white; font-family: Arial; text-align: center; margin: 0; overflow: hidden;">
+
+    <div style="padding: 15px; background-color: #1e1e1e; border-bottom: 2px solid #333;">
+        <h2 style="margin: 0;">Punkty: <span id="punkty" style="color: #22c55e;">0</span> | Czas: <span id="czas" style="color: #ef4444;">30</span>s</h2>
+        <button id="startBtn" onclick="startGry()" style="margin-top: 10px; padding: 10px 25px; font-size: 16px; background-color: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer;">
+            Start Gry
+        </button>
+    </div>
+
+    <!-- Cel do klikania (możesz zamienić na <img src="marcel.jpg" ...>) -->
+    <div id="cel" onclick="trafienie()" style="display: none; position: absolute; width: 70px; height: 70px; background-color: #ef4444; border-radius: 50%; cursor: pointer; box-shadow: 0 0 15px #ef4444;"></div>
+
+    <script>
+        let punkty = 0;
+        let czas = 30;
+        let graTrwa = false;
+        let licznik;
+
+        function startGry() {
+            punkty = 0;
+            czas = 30;
+            graTrwa = true;
+            document.getElementById("punkty").innerText = punkty;
+            document.getElementById("czas").innerText = czas;
+            document.getElementById("startBtn").style.display = "none";
+            document.getElementById("cel").style.display = "block";
+            przesunCel();
+
+            licznik = setInterval(() => {
+                czas--;
+                document.getElementById("czas").innerText = czas;
+                if (czas <= 0) {
+                    clearInterval(licznik);
+                    graTrwa = false;
+                    document.getElementById("cel").style.display = "none";
+                    document.getElementById("startBtn").style.display = "inline-block";
+                    document.getElementById("startBtn").innerText = "Zagraj jeszcze raz";
+                    alert("Koniec czasu! Twój wynik to: " + punkty + " pkt!");
+                }
+            }, 1000);
+        }
+
+        function trafienie() {
+            if (!graTrwa) return;
+            punkty++;
+            document.getElementById("punkty").innerText = punkty;
+            przesunCel();
+        }
+
+        function przesunCel() {
+            const cel = document.getElementById("cel");
+            const maxX = window.innerWidth - 90;
+            const maxY = window.innerHeight - 90;
+            const losoweX = Math.floor(Math.random() * maxX);
+            const losoweY = Math.floor(Math.random() * (maxY - 100)) + 100;
+            cel.style.left = losoweX + "px";
+            cel.style.top = losoweY + "px";
+        }
+    </script>
+
+</body>
+</html>
