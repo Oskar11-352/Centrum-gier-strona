@@ -1,5 +1,4 @@
 
-HTML
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -53,18 +52,17 @@ HTML
       display: inline-block;
       padding: 12px 24px;
       margin: 8px;
-      text-decoration: none;
       border-radius: 8px;
       font-weight: bold;
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
     .kafelek:hover {
-      transform: translateY(-2px);
+      transform: translateY(-3px);
       opacity: 0.92;
     }
 
-    .przycisk-gry {
+    .przycisk-gra {
       display: inline-block;
       padding: 14px 28px;
       margin: 10px;
@@ -75,7 +73,7 @@ HTML
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
-    .przycisk-gry:hover {
+    .przycisk-gra:hover {
       transform: translateY(-2px);
       opacity: 0.92;
     }
@@ -92,6 +90,12 @@ HTML
     .crunchyroll { background-color: #f47521; color: white; }
     .cda { background-color: #d9232e; color: white; }
     .player { background-color: #0072ce; color: white; }
+    .x { background-color: #000000; color: white; }
+    .ig { background-color: #e1306c; color: white; border: 1px solid #f3f4f6; }
+    .snap { background-color: #fffc00; color: black; }
+    .threads { background-color: #18181b; color: white; }
+    .pin { background-color: #e60023; color: white; border: 1px solid #52525b; }
+    .fb { background-color: #1877f2; color: white; }
 
     /* Kolory przycisków gier */
     .gra-kropki { background-color: #ef4444; color: white; }
@@ -99,10 +103,175 @@ HTML
     .gra-memory { background-color: #eab308; color: black; }
     .gra-snake { background-color: #06b6d4; color: black; }
     .gra-diablo { background-color: #f97316; color: black; }
+
+    .sekcja-muzyka {
+      margin-top: 42px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-cs {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 12px;
+      text-decoration: none !important;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff5d6 !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      border: 2px solid #d4a853;
+      /* Tekstura areny Dust + skrzynie + siatka celownicza, dopasowana do rozmiaru przycisku */
+      background-color: #6e4e2a;
+      background-image:
+        linear-gradient(135deg, rgba(168, 124, 62, 0.78) 0%, rgba(92, 62, 30, 0.88) 100%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 215, 130, 0.14) 0px,
+          rgba(255, 215, 130, 0.14) 6px,
+          rgba(35, 24, 12, 0.18) 6px,
+          rgba(35, 24, 12, 0.18) 12px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.07) 0px,
+          rgba(255, 255, 255, 0.07) 1px,
+          transparent 1px,
+          transparent 16px
+        );
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .btn-cs:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+      box-shadow: 0 6px 16px rgba(212, 168, 83, 0.4);
+    }
+
+    .sekcja-muzyka h2 {
+      margin-bottom: 16px;
+      font-size: 1.4rem;
+      letter-spacing: 0.5px;
+    }
+
+    .siatka-muzyka {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    .kafel-muzyka {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 11px 10px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .kafel-muzyka:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.08);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48);
+    }
+
+    /* Kolory dopasowane do logo platform */
+    .m-spotify {
+      background: linear-gradient(135deg, #191414 0%, #1db954 100%);
+      border-color: #1ed760;
+      box-shadow: 0 4px 16px rgba(29, 185, 84, 0.35);
+    }
+
+    .m-ytmusic {
+      background: linear-gradient(135deg, #181818 0%, #ff0000 100%);
+      border-color: #ff3333;
+      box-shadow: 0 4px 16px rgba(255, 0, 0, 0.35);
+    }
+
+    .m-apple {
+      background: linear-gradient(135deg, #fa243c 0%, #fc5c7d 100%);
+      border-color: #ff6b81;
+      box-shadow: 0 4px 16px rgba(250, 36, 60, 0.35);
+    }
+
+    .m-soundcloud {
+      background: linear-gradient(135deg, #ff3300 0%, #ff7700 100%);
+      border-color: #ff8800;
+      box-shadow: 0 4px 16px rgba(255, 85, 0, 0.35);
+    }
+
+    .m-tidal {
+      background: linear-gradient(135deg, #000000 0%, #1e272e 100%);
+      border-color: #00ffff;
+      box-shadow: 0 4px 16px rgba(0, 255, 255, 0.25);
+    }
+
+    .m-deezer {
+      background: linear-gradient(135deg, #121216 0%, #a238ff 100%);
+      border-color: #b866ff;
+      box-shadow: 0 4px 16px rgba(162, 56, 255, 0.35);
+    }
+
+    .m-amazon {
+      background: linear-gradient(135deg, #0f171e 0%, #00a8e1 100%);
+      border-color: #25d1da;
+      box-shadow: 0 4px 16px rgba(0, 168, 225, 0.35);
+    }
+
+    .m-shazam {
+      background: linear-gradient(135deg, #0066ff 0%, #0088ff 100%);
+      border-color: #4dd2ff;
+      box-shadow: 0 4px 16px rgba(0, 136, 255, 0.35);
+    }
+
+    .m-lastfm {
+      background: linear-gradient(135deg, #880000 0%, #d51007 100%);
+      border-color: #ff3838;
+      box-shadow: 0 4px 16px rgba(213, 16, 7, 0.35);
+    }
+
+    .m-bandcamp {
+      background: linear-gradient(135deg, #1da0c3 0%, #629aa9 100%);
+      border-color: #63d2ff;
+      box-shadow: 0 4px 16px rgba(29, 160, 195, 0.35);
+    }
+
+    .m-rmf {
+      background: linear-gradient(135deg, #b30000 0%, #ffcc00 100%);
+      border-color: #ffd633;
+      box-shadow: 0 4px 16px rgba(255, 204, 0, 0.3);
+    }
+
+    .m-eska {
+      background: linear-gradient(135deg, #d90429 0%, #ff5400 100%);
+      border-color: #ff7b00;
+      box-shadow: 0 4px 16px rgba(255, 84, 0, 0.35);
+    }
+
+    .m-radio {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      border-color: #5c9dff;
+      box-shadow: 0 4px 16px rgba(42, 82, 152, 0.35);
+    }
+
+    .m-lofi {
+      background: linear-gradient(135deg, #3a1c71 0%, #d76d77 50%, #ffaf7b 100%);
+      border-color: #ffaf7b;
+      box-shadow: 0 4px 16px rgba(215, 109, 119, 0.35);
+    }
   </style>
 </head>
 <body>
-
   <div class="sekcja">
     <h1>Witam na stronie do minigier</h1>
     <p class="opis">Strona do zabicia czasu, w której będą gry, a także linki do stron.</p>
@@ -112,11 +281,12 @@ HTML
   <div class="sekcja">
     <h2>Strefa gier</h2>
     <p class="opis">Wybierz minigrę i sprawdź swój refleks, pamięć lub odwagę w lochach:</p>
-    <a href="web.html" class="przycisk-gry gra-kropki">Czerwone kropki</a>
-    <a href="labirynt.html" class="przycisk-gry gra-labirynt">Zagraj w Labirynt</a>
-    <a href="memory.html" class="przycisk-gry gra-memory">Zagraj w Neon Memory</a>
-    <a href="snake.html" class="przycisk-gry gra-snake">Zagraj w Neon Snake</a>
-    <a href="diablo.html" class="przycisk-gry gra-diablo">Neon Diablo: Lochy</a>
+    <a href="web.html" class="przycisk-gra gra-kropki">Czerwone kropki</a>
+    <a href="labirynt.html" class="przycisk-gra gra-labirynt">Zagraj w Labirynt</a>
+    <a href="memory.html" class="przycisk-gra gra-memory">Zagraj w Neon Memory</a>
+    <a href="snake.html" class="przycisk-gra gra-snake">Zagraj w Neon Snake</a>
+    <a href="diablo.html" class="przycisk-gra gra-diablo">Neon Diablo: Lochy</a>
+    <a href="cs.html" class="przycisk-gra btn-cs">🎯 Neon Strike 3D</a>
   </div>
 
   <div class="sekcja">
@@ -132,7 +302,32 @@ HTML
     <a href="https://crunchyroll.com" target="_blank" rel="noopener noreferrer" class="kafelek crunchyroll">Crunchyroll</a>
     <a href="https://cda.pl" target="_blank" rel="noopener noreferrer" class="kafelek cda">CDA.pl</a>
     <a href="https://player.pl" target="_blank" rel="noopener noreferrer" class="kafelek player">Player.pl</a>
-  </div>
+    <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="kafelek x">X</a>
+    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="kafelek ig">Instagram Reels</a>
+    <a href="https://snapchat.com" target="_blank" rel="noopener noreferrer" class="kafelek snap">Snapchat</a>
+    <a href="https://threads.net" target="_blank" rel="noopener noreferrer" class="kafelek threads">Threads</a>
+    <a href="https://pinterest.com" target="_blank" rel="noopener noreferrer" class="kafelek pin">Pinterest</a>
+    <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="kafelek fb">Facebook</a>
 
+    <section class="sekcja-muzyka">
+      <h2>🎵 Muzyka i Radio</h2>
+      <div class="siatka-muzyka">
+        <a class="kafel-muzyka m-spotify" href="https://open.spotify.com" target="_blank" rel="noopener">🎧 Spotify</a>
+        <a class="kafel-muzyka m-ytmusic" href="https://music.youtube.com" target="_blank" rel="noopener">▶️ YouTube Music</a>
+        <a class="kafel-muzyka m-apple" href="https://music.apple.com" target="_blank" rel="noopener">🍎 Apple Music</a>
+        <a class="kafel-muzyka m-soundcloud" href="https://soundcloud.com" target="_blank" rel="noopener">☁️ SoundCloud</a>
+        <a class="kafel-muzyka m-tidal" href="https://listen.tidal.com" target="_blank" rel="noopener">🌊 Tidal</a>
+        <a class="kafel-muzyka m-deezer" href="https://www.deezer.com" target="_blank" rel="noopener">🎶 Deezer</a>
+        <a class="kafel-muzyka m-amazon" href="https://music.amazon.com" target="_blank" rel="noopener">📦 Amazon Music</a>
+        <a class="kafel-muzyka m-shazam" href="https://www.shazam.com" target="_blank" rel="noopener">🎵 Shazam</a>
+        <a class="kafel-muzyka m-lastfm" href="https://www.last.fm" target="_blank" rel="noopener">📻 Last.fm</a>
+        <a class="kafel-muzyka m-bandcamp" href="https://bandcamp.com" target="_blank" rel="noopener">🎸 Bandcamp</a>
+        <a class="kafel-muzyka m-rmf" href="https://www.rmfon.pl" target="_blank" rel="noopener">📡 RMF ON</a>
+        <a class="kafel-muzyka m-eska" href="https://www.eska.pl" target="_blank" rel="noopener">🔥 Radio ESKA</a>
+        <a class="kafel-muzyka m-radio" href="https://radio.garden" target="_blank" rel="noopener">🌍 Radio Garden</a>
+        <a class="kafel-muzyka m-lofi" href="https://www.youtube.com/watch?v=jfKfPfyJRdk" target="_blank" rel="noopener">🌙 Lofi Radio</a>
+      </div>
+    </section>
+  </div>
 </body>
 </html>
