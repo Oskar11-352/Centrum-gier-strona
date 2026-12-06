@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Neon Diablo: Lochy</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    .kontener {
+      background-color: #1e1e1e;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(249, 115, 22, 0.22);
+      max-width: 820px;
+      width: 100%;
+    }
+
+    h1 {
+      margin: 0 0 12px 0;
+      color: #f97316;
+      text-shadow: 0 0 12px rgba(249, 115, 22, 0.6);
+    }
+
+    .ekran-wyboru {
+      background-color: #151515;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .siatka-klas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin: 12px 0 16px 0;
+    }
+
+    .karta-klasy {
+      background-color: #202026;
+      border: 2px solid #383844;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      text-align: left;
+    }
+
+    .karta-klasy:hover {
+      transform: translateY(-2px);
+      border-color: #fb923c;
+    }
+
+    .karta-klasy.aktywna {
+      border-color: #f97316;
+      background-color: #2a1f17;
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.3);
+    }
+
+    .karta-klasy strong {
+      display: block;
+      color: #fb923c;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    .karta-klasy span {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.35;
+      display: block;
+    }
+
+    .trudnosc-wiersz {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .btn-trudnosc {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background-color: #121212;
+      color: #e5e5e5;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-trudnosc.aktywny {
+      background-color: #f97316;
+      color: #111;
+      border-color: #f97316;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      background-color: #121212;
+      padding: 11px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .pasek-cd {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .log {
+      min-height: 24px;
+      color: #e5e5e5;
+      font-size: 14px;
+      margin-bottom: 12px;
+      font-weight: bold;
+    }
+
+    canvas {
+      background-color: #050505;
+      border: 2px solid #f97316;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      cursor: crosshair;
+      box-shadow: 0 0 18px rgba(249, 115, 22, 0.25);
+    }
+
+    .panel-eq {
+      background-color: #141418;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .panel-eq-akcje {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-eq {
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background-color: #1e293b;
+      color: #f8fafc;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .sterowanie-dotyk {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 14px;
+      padding: 14px 16px;
+      background-color: #141416;
+      border-radius: 14px;
+      border: 1px solid #2d2d37;
+      flex-wrap: wrap;
+      touch-action: none;
+    }
+
+    .joystick-strefa {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #23232c 15%, #17171d 85%);
+      border: 2px solid #475569;
+      flex-shrink: 0;
+      touch-action: none;
+    }
+
+    .joystick-galka {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fb923c, #ea580c);
+      border: 2px solid #fed7aa;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.45);
+    }
+
+    .dotyk-prawo {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      min-width: 185px;
+    }
+
+    .btn-bicie-tel {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+      touch-action: manipulation;
+    }
+
+    .dotyk-wiersz {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dotyk-btn {
+      flex: 1;
+      min-width: 85px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .modal-wygrana {
+      background-color: #141b16;
+      border: 2px solid #22c55e;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .legenda {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #bbbbbb;
+    }
+
+    .instrukcja {
+      color: #9ca3af;
+      font-size: 13px;
+      margin: 10px 0 14px 0;
+      line-height: 1.5;
+    }
+
+    .przyciski {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 11px 18px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+
+    .btn-start {
+      background-color: #f97316;
+      color: black;
+    }
+
+    .btn-leczenie {
+      background-color: #22c55e;
+      color: black;
+    }
+
+    .ukryte {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="kontener">
+    <h1>Neon Diablo: Lochy</h1>
+
+    <div id="ekranWyboru" class="ekran-wyboru">
+      <div style="font-weight: bold; color: #f97316; font-size: 16px;">1. Wybierz klasę postaci</div>
+      <div class="siatka-klas" id="siatkaKlas"></div>
+
+      <div style="font-weight: bold; color: #38bdf8; font-size: 15px;">2. Wybierz poziom trudności (cel rundy/piętra)</div>
+      <div class="trudnosc-wiersz">
+        <button class="btn-trudnosc aktywny" data-trudnosc="latwy" onclick="wybierzTrudnosc('latwy')">Łatwy (do r. 20)</button>
+        <button class="btn-trudnosc" data-trudnosc="sredni" onclick="wybierzTrudnosc('sredni')">Średni (do r. 50, x2 wrogów)</button>
+        <button class="btn-trudnosc" data-trudnosc="trudny" onclick="wybierzTrudnosc('trudny')">Trudny (do r. 100, x2 wrogów i HP)</button>
+      </div>
+
+      <button class="btn btn-start" onclick="rozpocznijWybranaGre()">Wejdź do lochów</button>
+    </div>
+
+    <div id="ekranGry" class="ukryte">
+      <div class="hud">
+        <span>Klasa: <span id="hudKlasa" style="color: #fb923c;">Wojownik</span></span>
+        <span>Trudność: <span id="hudTrudnosc" style="color: #38bdf8;">Łatwy (r.20)</span></span>
+        <span>Piętro: <span id="pietro" style="color: #a855f7;">1</span></span>
+        <span>HP: <span id="hp" style="color: #ef4444;">100</span>/<span id="maxHp">100</span></span>
+        <span>Atak: <span id="atak" style="color: #38bdf8;">15</span></span>
+        <span>Drużyna: <span id="druzyna" style="color: #22c55e;">Brak</span></span>
+        <span>Złoto: <span id="zloto" style="color: #eab308;">0</span></span>
+        <span>Czas: <span id="czasSpeedrun" style="color: #facc15;">00:00.0</span></span>
+      </div>
+
+      <div class="pasek-cd" id="pasekCd">
+        <span>Broń główna: <strong id="bronGlowna">Kamienny miecz</strong> (CD: <span id="cd1">0</span>s)</span>
+        <span id="blokBroni2" class="ukryte">Drugi topór: <strong id="bronDruga">Topór II</strong> (CD: <span id="cd2">0</span>s)</span>
+        <span id="blokSzybkosci" class="ukryte" style="color: #38bdf8;">⚡ Szybkość: <span id="turySzybkosci">0</span> tur</span>
+      </div>
+
+      <div class="log" id="log">Wybierz klasę i wejdź do lochów!</div>
+
+      <canvas id="mapa" width="640" height="480"></canvas>
+
+      <div id="panelWygranej" class="modal-wygrana ukryte">
+        <h2 style="margin: 0 0 8px 0; color: #4ade80;">Cel osiągnięty! Wygrana!</h2>
+        <p id="podsumowanieWygranej" style="margin: 0 0 10px 0; color: #e2e8f0;"></p>
+        <div style="display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
+          <input id="tagGracza" type="text" maxlength="6" placeholder="TAG (max 6)" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-weight: bold; text-transform: uppercase; width: 130px; text-align: center;">
+          <button class="btn btn-leczenie" onclick="zapiszWynikSpeedrunu()">Zapisz wynik (6 liter)</button>
+        </div>
+        <div id="listaWynikow" style="margin-top: 10px; font-size: 12px; color: #cbd5e1;"></div>
+      </div>
+
+      <div id="panelEq" class="panel-eq ukryte">
+        <div style="font-weight: bold; color: #38bdf8;">Ekwipunek i eliksiry (klawisz TAB)</div>
+        <div style="margin-top: 6px; color: #e2e8f0;">
+          Eliksiry HP: <strong id="eqHp">1</strong> &nbsp;|&nbsp;
+          Eliksiry Szybkości (x2 ruch/akcje na 5 tur): <strong id="eqSzybkosc">1</strong>
+        </div>
+        <div class="panel-eq-akcje">
+          <button class="btn-eq" onclick="uzyjEliksiru('hp')">Użyj Eliksiru HP (+40 HP)</button>
+          <button class="btn-eq" onclick="uzyjEliksiru('szybkosc')">Użyj Eliksiru Szybkości (x2 ruch)</button>
+          <button class="btn-eq" onclick="kupEliksirDoEq('hp')">Kup Eliksir HP (25g)</button>
+          <button class="btn-eq" onclick="kupEliksirDoEq('szybkosc')">Kup Eliksir Szybkości (30g)</button>
+        </div>
+      </div>
+
+      <div class="sterowanie-dotyk">
+        <div id="joystickStrefa" class="joystick-strefa" title="Przeciągnij joystick, aby chodzić">
+          <div id="joystickGalka" class="joystick-galka"></div>
+        </div>
+
+        <div class="dotyk-prawo">
+          <button id="btnBicieTel" class="btn-bicie-tel" onclick="atakPrzyciskiemTel()">
+            ⚔️ BIJ / ATAK
+          </button>
+          <div class="dotyk-wiersz">
+            <button id="btnWskrzes" class="dotyk-btn ukryte" style="background-color: #a855f7; color: #fff;" onclick="wskrzesNajblizszeCialo()">
+              💀 Ożyw ciało (F)
+            </button>
+            <button class="dotyk-btn" style="background-color: #f97316; color: #111;" onclick="impulsOgnia()">
+              🔥 Impuls (15g)
+            </button>
+            <button class="dotyk-btn" style="background-color: #334155; color: #fff;" onclick="przelaczEkwipunek()">
+              🎒 EQ (TAB)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="legenda">
+        <span>⚔️ Bohater</span>
+        <span>🤝 Teammate / Nieumarły</span>
+        <span>💀 Ciało</span>
+        <span>👹 Potwór / Boss</span>
+        <span>🗡️ Broń</span>
+        <span>🪙 Złoto</span>
+        <span>🧪 Eliksir</span>
+        <span>🪜 Schody</span>
+      </div>
+
+      <p class="instrukcja">
+        Ruch: <strong>Strzałki, W/A/S/D lub Joystick</strong> &nbsp;|&nbsp;
+        Atak: <strong>Kliknij potwora lub przycisk BIJ</strong> (Barbarzyńca: <strong>LPM / BIJ</strong> = topór 1, <strong>PPM / E</strong> = topór 2) &nbsp;|&nbsp;
+        Wskrzeszanie: <strong>F</strong> &nbsp;|&nbsp;
+        Ekwipunek: <strong>TAB</strong>
+      </p>
+
+      <div class="przyciski">
+        <button class="btn btn-leczenie" onclick="uleczZaZloto()">Eliksir za złoto (+45 HP / 30g)</button>
+        <button class="btn btn-start" onclick="pokazEkranWyboru()">Zmiana klasy / Nowa gra</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("mapa");
+    const ctx = canvas.getContext("2d");
+
+    const TILE = 32;
+    const COLS = 36;
+    const ROWS = 15;
+    const WIDOK_COLS = canvas.width / TILE;
+
+    const CZAS_CD_1 = 550;
+    const CZAS_CD_2 = 750;
+    let cd1Koniec = 0;
+    let cd2Koniec = 0;
+
+    const KLASY = {
+      lucznik: {
+        id: "lucznik",
+        nazwa: "Łucznik",
+        opis: "Start: Drewniany łuk (dystans). Zwinny strzelec.",
+        hp: 95,
+        atak: 16,
+        bron1: "drewniany_luk",
+        bron2: null,
+        kolor: "#84cc16",
+        startPomocnik: null
+      },
+      wojownik: {
+        id: "wojownik",
+        nazwa: "Wojownik",
+        opis: "Start: Kamienny miecz + pomocnik Miecznik.",
+        hp: 120,
+        atak: 16,
+        bron1: "kamienny_miecz",
+        bron2: null,
+        kolor: "#f97316",
+        startPomocnik: { id: "miecznik", nazwa: "Miecznik", kolor: "#60a5fa", akcent: "#e2e8f0", skala: 0.95, tier: 1, atak: 14, zasieg: 1.8 }
+      },
+      magik: {
+        id: "magik",
+        nazwa: "Magik",
+        opis: "Start: Magiczna różdżka (mocny atak dystansowy).",
+        hp: 90,
+        atak: 19,
+        bron1: "magiczna_rozdzka",
+        bron2: null,
+        kolor: "#c084fc",
+        startPomocnik: null
+      },
+      barbarzynca: {
+        id: "barbarzynca",
+        nazwa: "Barbarzyńca",
+        opis: "2 topory w dwóch rękach + pomocnik Topornik na start.",
+        hp: 125,
+        atak: 16,
+        bron1: "topor_1",
+        bron2: "topor_2",
+        kolor: "#ef4444",
+        startPomocnik: { id: "topornik", nazwa: "Topornik", kolor: "#f87171", akcent: "#fde047", skala: 0.98, tier: 1, atak: 15, zasieg: 1.8 }
+      },
+      nekromanta: {
+        id: "nekromanta",
+        nazwa: "Nekromanta",
+        opis: "Zostawia ciała wrogów — podejdź i ożyw (limit 4 pomocników).",
+        hp: 95,
+        atak: 15,
+        bron1: "kostur_nekro",
+        bron2: null,
+        kolor: "#2dd4bf",
+        startPomocnik: null
+      }
+    };
+
+    const TRUDNOSCI = {
+      latwy: { id: "latwy", nazwa: "Łatwy", celRunda: 20, mnoznikWrogow: 1, mnoznikHp: 1 },
+      sredni: { id: "sredni", nazwa: "Średni", celRunda: 50, mnoznikWrogow: 2, mnoznikHp: 1 },
+      trudny: { id: "trudny", nazwa: "Trudny", celRunda: 100, mnoznikWrogow: 2, mnoznikHp: 2 }
+    };
+
+    const NAZWY_BRONI = {
+      drewniany_luk: "Drewniany łuk",
+      kamienny_miecz: "Kamienny miecz",
+      magiczna_rozdzka: "Magiczna różdżka",
+      topor_1: "Topór lewej ręki",
+      topor_2: "Topór prawej ręki",
+      kostur_nekro: "Kostur mroku",
+      miecz_drewniany: "Drewniany miecz",
+      miecz_kamienny: "Kamienny miecz",
+      miecz_zelazny: "Żelazny miecz",
+      miecz_diamentowy: "Diamentowy miecz",
+      luk_drewniany: "Drewniany łuk",
+      luk_zelazny: "Żelazny łuk",
+      topor_zelazny: "Żelazny topór",
+      rozdzka_medyka: "Różdżka Medyka",
+      proca_childa: "Proca Childa"
+    };
+
+    let wybranaKlasaId = "wojownik";
+    let wybranaTrudnoscId = "latwy";
+
+    let mapa = [];
+    let widocznosc = [];
+    let kameraX = 0;
+
+    let gracz = {};
+    let druzyna = [];
+    let nieumarli = [];
+    let ciala = [];
+    let pietro = 1;
+    let wrogowie = [];
+    let przedmioty = [];
+    let latajaceLiczby = [];
+    let efektyAtaku = [];
+    let schody = { x: COLS - 3, y: 7 };
+    let koniec = false;
+    let wygrana = false;
+    let kursorKratka = { x: -1, y: -1 };
+    let czasStartu = 0;
+    let czasKonca = null;
+    let ekwipunekOtwarty = false;
+    function pobierzMaxPomocnikow() {
+      return gracz.klasaId === "nekromanta" ? 4 : 2;
+    }
+
+    function wymusLimitPomocnikow() {
+      const limit = pobierzMaxPomocnikow();
+      let usuniety = null;
+      while (druzyna.length + nieumarli.length > limit) {
+        if (nieumarli.length > 0) {
+          usuniety = nieumarli.shift();
+        } else if (druzyna.length > 0) {
+          usuniety = druzyna.shift();
+        } else {
+          break;
+        }
+      }
+      if (usuniety) {
+        ustawLog(`Limit pomocników (${limit}) — odchodzi najstarszy: ${usuniety.nazwa}.`, "#facc15");
+      }
+    }
+
+    function bezpiecznyOdczytWynikow() {
+      try {
+        return JSON.parse(localStorage.getItem("neonDiabloSpeedruny") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function bezpiecznyZapisWyniku(wpis) {
+      try {
+        const rekordy = bezpiecznyOdczytWynikow();
+        rekordy.unshift(wpis);
+        localStorage.setItem("neonDiabloSpeedruny", JSON.stringify(rekordy.slice(0, 10)));
+      } catch (e) {}
+    }
+
+    function budujKartyKlas() {
+      const box = document.getElementById("siatkaKlas");
+      box.innerHTML = "";
+      Object.values(KLASY).forEach(kl => {
+        const div = document.createElement("div");
+        div.className = "karta-klasy" + (kl.id === wybranaKlasaId ? " aktywna" : "");
+        div.innerHTML = `<strong>${kl.nazwa}</strong><span>${kl.opis}</span>`;
+        div.onclick = () => {
+          wybranaKlasaId = kl.id;
+          budujKartyKlas();
+        };
+        box.appendChild(div);
+      });
+    }
+
+    function wybierzTrudnosc(id) {
+      wybranaTrudnoscId = id;
+      document.querySelectorAll(".btn-trudnosc").forEach(btn => {
+        btn.classList.toggle("aktywny", btn.dataset.trudnosc === id);
+      });
+    }
+
+    function pokazEkranWyboru() {
+      koniec = false;
+      wygrana = false;
+      document.getElementById("ekranGry").classList.add("ukryte");
+      document.getElementById("ekranWyboru").classList.remove("ukryte");
+      budujKartyKlas();
+    }
+
+    function pobierzCzasSpeedrunu() {
+      if (!czasStartu) return "00:00.0";
+      const ms = (czasKonca || performance.now()) - czasStartu;
+      const sek = ms / 1000;
+      const min = Math.floor(sek / 60);
+      const reszta = (sek % 60).toFixed(1).padStart(4, "0");
+      return `${String(min).padStart(2, "0")}:${reszta}`;
+    }
+
+    function pobierzTypPotwora(lvl) {
+      if (lvl <= 5) return { typ: "diablik", nazwa: "Diablik", kolor: "#dc2626", akcent: "#fca5a5", oczy: "#fef08a" };
+      if (lvl <= 10) return { typ: "zombie", nazwa: "Zombie", kolor: "#4d7c0f", akcent: "#84cc16", oczy: "#fef9c3" };
+      if (lvl <= 15) return { typ: "szkielet", nazwa: "Szkielet", kolor: "#cbd5e1", akcent: "#94a3b8", oczy: "#ef4444" };
+      return { typ: "syrena", nazwa: "Syrena", kolor: "#0284c7", akcent: "#c084fc", oczy: "#67e8f9" };
+    }
+
+    function pobierzInfoBossa(lvl) {
+      const etap = Math.max(1, Math.floor(lvl / 5));
+      if (lvl <= 5) return { nazwa: "Król Diablików", kolor: "#991b1b", korona: "#facc15", hp: 130 + lvl * 25, atak: 14 + lvl * 4 };
+      if (lvl <= 10) return { nazwa: "Władca Zombie", kolor: "#3f6212", korona: "#a3e635", hp: 150 + lvl * 28, atak: 16 + lvl * 4 };
+      if (lvl <= 15) return { nazwa: "Arcyszkielet", kolor: "#475569", korona: "#f87171", hp: 170 + lvl * 30, atak: 18 + lvl * 4 };
+      return { nazwa: `Władca Głębin ${etap}`, kolor: "#0369a1", korona: "#e879f9", hp: 190 + lvl * 32, atak: 20 + lvl * 4 };
+    }
+
+    function czySchodyZablokowane() {
+      return pietro % 5 === 0 && wrogowie.some(w => w.czyBoss);
+    }
+
+    function ustawLog(tekst, kolor = "#e5e5e5") {
+      const logEl = document.getElementById("log");
+      if (logEl) {
+        logEl.textContent = tekst;
+        logEl.style.color = kolor;
+      }
+    }
+
+    function odswiezCdSekundy() {
+      const teraz = performance.now();
+      gracz.cd1 = cd1Koniec > teraz ? Number(((cd1Koniec - teraz) / 1000).toFixed(1)) : 0;
+      gracz.cd2 = cd2Koniec > teraz ? Number(((cd2Koniec - teraz) / 1000).toFixed(1)) : 0;
+    }
+
+    function aktualizujHUD() {
+      if (!gracz.klasaId) return;
+      odswiezCdSekundy();
+      const kl = KLASY[gracz.klasaId] || KLASY.wojownik;
+      const tr = TRUDNOSCI[gracz.trudnoscId] || TRUDNOSCI.latwy;
+      document.getElementById("hudKlasa").textContent = kl.nazwa;
+      document.getElementById("hudTrudnosc").textContent = `${tr.nazwa} (r.${tr.celRunda})`;
+      document.getElementById("pietro").textContent = pietro;
+      document.getElementById("hp").textContent = Math.max(0, gracz.hp);
+      document.getElementById("maxHp").textContent = gracz.maxHp;
+      document.getElementById("atak").textContent = gracz.atak;
+
+      const wszyscySojusznicy = [...druzyna, ...nieumarli];
+      const limit = pobierzMaxPomocnikow();
+      document.getElementById("druzyna").textContent =
+        wszyscySojusznicy.length > 0
+          ? `${wszyscySojusznicy.map(s => s.nazwa).join(", ")} (${wszyscySojusznicy.length}/${limit})`
+          : `Brak (0/${limit})`;
+      document.getElementById("zloto").textContent = gracz.zloto;
+      document.getElementById("czasSpeedrun").textContent = pobierzCzasSpeedrunu();
+
+      document.getElementById("bronGlowna").textContent = NAZWY_BRONI[gracz.bron1] || gracz.bron1;
+      document.getElementById("cd1").textContent = gracz.cd1 || 0;
+      const blok2 = document.getElementById("blokBroni2");
+      if (gracz.bron2) {
+        blok2.classList.remove("ukryte");
+        document.getElementById("bronDruga").textContent = NAZWY_BRONI[gracz.bron2] || gracz.bron2;
+        document.getElementById("cd2").textContent = gracz.cd2 || 0;
+      } else {
+        blok2.classList.add("ukryte");
+      }
+
+      const blokSzyb = document.getElementById("blokSzybkosci");
+      if ((gracz.turySzybkosci || 0) > 0) {
+        blokSzyb.classList.remove("ukryte");
+        document.getElementById("turySzybkosci").textContent = gracz.turySzybkosci;
+      } else {
+        blokSzyb.classList.add("ukryte");
+      }
+
+      const btnWskrzes = document.getElementById("btnWskrzes");
+      const maCialoWPolu = gracz.klasaId === "nekromanta" && ciala.some(c => Math.hypot(c.x - gracz.x, c.y - gracz.y) <= 2.2);
+      btnWskrzes.classList.toggle("ukryte", !maCialoWPolu);
+
+      document.getElementById("eqHp").textContent = gracz.eq.hp;
+      document.getElementById("eqSzybkosc").textContent = gracz.eq.szybkosc;
+    }
+
+    function aktualizujKamere() {
+      const celX = gracz.x - Math.floor(WIDOK_COLS / 2);
+      kameraX = Math.max(0, Math.min(COLS - WIDOK_COLS, celX));
+    }
+
+    function dodajLiczbe(xKratki, yKratki, tekst, kolor = "#fde047") {
+      latajaceLiczby.push({
+        x: xKratki * TILE + TILE / 2,
+        y: yKratki * TILE + 6,
+        tekst,
+        kolor,
+        zycie: 48
+      });
+    }
+
+    function znajdzWolnyKafelekWOkolicy(cx, cy, zajeteKratki = []) {
+      const kandydaci = [];
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 1 || nx >= COLS - 1 || ny < 1 || ny >= ROWS - 1) continue;
+          if (mapa[ny]?.[nx] !== 1) continue;
+          if (nx === gracz.x && ny === gracz.y) continue;
+          if (wrogowie.some(w => w.x === nx && w.y === ny)) continue;
+          if (zajeteKratki.some(z => z.x === nx && z.y === ny)) continue;
+          kandydaci.push({ x: nx, y: ny });
+        }
+      }
+      if (kandydaci.length > 0) {
+        return kandydaci[Math.floor(Math.random() * kandydaci.length)];
+      }
+      return { x: Math.max(1, Math.min(COLS - 2, cx)), y: Math.max(1, Math.min(ROWS - 2, cy)) };
+    }
+
+    function generujPietro() {
+      mapa = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+      widocznosc = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+      wrogowie = [];
+      przedmioty = [];
+      ciala = [];
+      latajaceLiczby = [];
+      efektyAtaku = [];
+
+      const uklad = pietro % 3;
+      const bazaY = uklad === 0 ? 7 : uklad === 1 ? 5 : 9;
+
+      for (let x = 1; x < COLS - 1; x++) {
+        const falowanie = uklad === 2 ? Math.round(Math.sin(x * 0.35) * 2) : 0;
+        const cy = Math.max(2, Math.min(ROWS - 3, bazaY + falowanie));
+        for (let dy = -1; dy <= 1; dy++) {
+          if (cy + dy > 0 && cy + dy < ROWS - 1) mapa[cy + dy][x] = 1;
+        }
+      }
+
+      const komnaty = [3, 9, 15, 21, 27, 32];
+      for (let i = 0; i < komnaty.length; i++) {
+        const kx = komnaty[i];
+        const ky = Math.max(3, Math.min(ROWS - 4, bazaY + ((i % 2 === 0 ? -1 : 1) * (uklad === 1 ? 2 : 1))));
+        const promienY = 2 + ((i + pietro) % 2);
+        for (let y = Math.max(1, ky - promienY); y <= Math.min(ROWS - 2, ky + promienY); y++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            const rx = kx + dx;
+            if (rx > 0 && rx < COLS - 1) mapa[y][rx] = 1;
+          }
+        }
+      }
+
+      gracz.x = 2;
+      gracz.y = bazaY;
+      for (let y = Math.max(1, gracz.y - 1); y <= Math.min(ROWS - 2, gracz.y + 1); y++) {
+        mapa[y][gracz.x] = 1;
+      }
+
+      const kandydaciSchodow = [];
+      for (let x = COLS - 6; x <= COLS - 2; x++) {
+        for (let y = 1; y < ROWS - 1; y++) {
+          if (mapa[y][x] === 1 && !(x === gracz.x && y === gracz.y)) {
+            kandydaciSchodow.push({ x, y });
+          }
+        }
+      }
+      schody = kandydaciSchodow.length > 0
+        ? kandydaciSchodow[Math.floor(Math.random() * kandydaciSchodow.length)]
+        : { x: COLS - 3, y: bazaY };
+
+      wymusLimitPomocnikow();
+      const wszyscyPomocnicy = [...druzyna, ...nieumarli];
+      const zajeteStartem = [];
+      for (let i = 0; i < wszyscyPomocnicy.length; i++) {
+        const pozycja = znajdzWolnyKafelekWOkolicy(gracz.x, gracz.y, zajeteStartem);
+        wszyscyPomocnicy[i].x = pozycja.x;
+        wszyscyPomocnicy[i].y = pozycja.y;
+        mapa[pozycja.y][pozycja.x] = 1;
+        zajeteStartem.push({ x: pozycja.x, y: pozycja.y });
+      }
+
+      const tr = TRUDNOSCI[gracz.trudnoscId] || TRUDNOSCI.latwy;
+      const czyPietroBossa = pietro % 5 === 0;
+      const rodzajPotwora = pobierzTypPotwora(pietro);
+      const pulaBroni = ["miecz_drewniany", "miecz_kamienny", "miecz_zelazny", "miecz_diamentowy", "luk_drewniany", "luk_zelazny", "topor_zelazny", "rozdzka_medyka", "proca_childa"];
+
+      for (let i = 1; i < komnaty.length; i++) {
+        const wx = komnaty[i];
+        const wy = Math.max(1, Math.min(ROWS - 2, bazaY + ((i % 2 === 0 ? 1 : -1) * 2)));
+        mapa[wy][wx] = 1;
+
+        const jestBoss = i === komnaty.length - 1 && czyPietroBossa;
+        if (jestBoss) {
+          const bossInfo = pobierzInfoBossa(pietro);
+          const hpBossa = Math.round(bossInfo.hp * tr.mnoznikHp);
+          wrogowie.push({
+            x: wx, y: wy,
+            hp: hpBossa, maxHp: hpBossa,
+            atak: bossInfo.atak,
+            czyBoss: true,
+            nazwaBossa: bossInfo.nazwa,
+            korona: bossInfo.korona,
+            rodzaj: rodzajPotwora,
+            drganie: 0, krok: 0
+          });
+        } else if (!(wx === schody.x && wy === schody.y)) {
+          const ileWPokju = tr.mnoznikWrogow;
+          for (let k = 0; k < ileWPokju; k++) {
+            const px = Math.min(COLS - 2, Math.max(1, wx + k));
+            const py = Math.min(ROWS - 2, Math.max(1, wy + (k === 1 ? -1 : 0)));
+            mapa[py][px] = 1;
+            const bazHp = Math.round((26 + pietro * 10) * tr.mnoznikHp);
+            wrogowie.push({
+              x: px, y: py,
+              hp: bazHp, maxHp: bazHp,
+              atak: 6 + pietro * 3,
+              czyBoss: false,
+              rodzaj: rodzajPotwora,
+              drganie: 0, krok: 0
+            });
+          }
+        }
+
+        const ix = Math.min(COLS - 2, wx + 1);
+        const iy = Math.max(1, Math.min(ROWS - 2, bazaY));
+        mapa[iy][ix] = 1;
+        if (!(ix === schody.x && iy === schody.y) && !wrogowie.some(w => w.x === ix && w.y === iy)) {
+          const los = Math.random();
+          if (los < 0.28) przedmioty.push({ x: ix, y: iy, typ: "zloto" });
+          else if (los < 0.52) przedmioty.push({ x: ix, y: iy, typ: "eliksir_hp" });
+          else if (los < 0.68) przedmioty.push({ x: ix, y: iy, typ: "eliksir_szybkosci" });
+          else {
+            const b = pulaBroni[Math.floor(Math.random() * pulaBroni.length)];
+            przedmioty.push({ x: ix, y: iy, typ: "bron", bron: b });
+          }
+        }
+      }
+
+      if (czyPietroBossa) {
+        const bossInfo = pobierzInfoBossa(pietro);
+        ustawLog(`BOSS: ${bossInfo.nazwa} blokuje schody! Po nim dołączy nowy towarzysz!`, "#c084fc");
+      }
+
+      odkryjOkolice(4);
+      aktualizujKamere();
+      aktualizujHUD();
+    }
+
+    function odkryjOkolice(zasieg = 4) {
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          if (widocznosc[y][x] === 2) widocznosc[y][x] = 1;
+        }
+      }
+      for (let y = gracz.y - zasieg; y <= gracz.y + zasieg; y++) {
+        for (let x = gracz.x - zasieg; x <= gracz.x + zasieg; x++) {
+          if (x >= 0 && x < COLS && y >= 0 && y < ROWS && Math.hypot(x - gracz.x, y - gracz.y) <= zasieg + 0.5) {
+            widocznosc[y][x] = 2;
+          }
+        }
+      }
+    }
+
+    function dodajEfektAtaku(celX, celY, typBroni, czyKryt) {
+      const startX = gracz.x * TILE + TILE / 2;
+      const startY = gracz.y * TILE + TILE / 2;
+      const endX = celX * TILE + TILE / 2;
+      const endY = celY * TILE + TILE / 2;
+      const kat = Math.atan2(endY - startY, endX - startX);
+      gracz.katPatrzenia = kat;
+
+      const dystansowy = typBroni.includes("luk") || typBroni.includes("rozdzka") || typBroni.includes("kostur") || typBroni.includes("proca");
+      efektyAtaku.push({
+        typ: dystansowy ? "strzala" : "ciecie",
+        bron: typBroni,
+        startX, startY, endX, endY, kat, czyKryt,
+        postep: 0, maxCzas: 13
+      });
+    }
+
+    function sprawdzWygrana() {
+      const tr = TRUDNOSCI[gracz.trudnoscId] || TRUDNOSCI.latwy;
+      if (pietro >= tr.celRunda && !wygrana) {
+        wygrana = true;
+        koniec = true;
+        czasKonca = performance.now();
+        document.getElementById("panelWygranej").classList.remove("ukryte");
+        document.getElementById("podsumowanieWygranej").textContent =
+          `Poziom: ${tr.nazwa} (cel r.${tr.celRunda}) | Klasa: ${KLASY[gracz.klasaId].nazwa} | Czas: ${pobierzCzasSpeedrunu()} | Złoto: ${gracz.zloto}`;
+        odswiezListeWynikow();
+        aktualizujHUD();
+        return true;
+      }
+      return false;
+    }
+
+    function zapiszWynikSpeedrunu() {
+      const input = document.getElementById("tagGracza");
+      const rawTag = (input.value || "GRACZ").trim().toUpperCase().replace(/[^A-Z0-9ĄĆĘŁŃÓŚŹŻ]/g, "");
+      const tag = (rawTag || "GRACZ").slice(0, 6);
+      const tr = TRUDNOSCI[gracz.trudnoscId] || TRUDNOSCI.latwy;
+
+      bezpiecznyZapisWyniku({
+        tag,
+        klasa: KLASY[gracz.klasaId].nazwa,
+        trudnosc: tr.nazwa,
+        runda: pietro,
+        czas: pobierzCzasSpeedrunu(),
+        zloto: gracz.zloto
+      });
+      input.value = tag;
+      odswiezListeWynikow();
+      ustawLog(`Zapisano wynik dla tagu ${tag} (${pobierzCzasSpeedrunu()})!`, "#4ade80");
+    }
+
+    function odswiezListeWynikow() {
+      const box = document.getElementById("listaWynikow");
+      const rekordy = bezpiecznyOdczytWynikow();
+      if (rekordy.length === 0) {
+        box.textContent = "";
+        return;
+      }
+      box.innerHTML = "<strong>Ostatnie speedruny:</strong><br>" +
+        rekordy.slice(0, 5).map(r => `[${r.tag}] ${r.trudnosc} (r.${r.runda}) — ${r.czas} (${r.klasa})`).join("<br>");
+    }
+
+    function uwolnijNowegoTeammate(x, y) {
+      const pula = [
+        { id: "medic", nazwa: "Medyk", kolor: "#22c55e", akcent: "#ffffff", skala: 0.96, tier: 1, atak: 14, zasieg: 1.8 },
+        { id: "child", nazwa: "Child", kolor: "#38bdf8", akcent: "#facc15", skala: 0.78, tier: 1, atak: 13, zasieg: 1.8 },
+        { id: "archer", nazwa: "Łucznik", kolor: "#a3e635", akcent: "#d97706", skala: 0.95, tier: 1, atak: 16, zasieg: 3.5 },
+        { id: "mage", nazwa: "Mag", kolor: "#c084fc", akcent: "#f472b6", skala: 0.95, tier: 1, atak: 17, zasieg: 3.5 }
+      ];
+      const wolny = pula.find(p => !druzyna.some(d => d.id === p.id));
+      const wzor = wolny || {
+        id: "towarzysz_" + druzyna.length,
+        nazwa: "Towarzysz " + (druzyna.length + 1),
+        kolor: "#f472b6", akcent: "#fef08a", skala: 0.95, tier: 1, atak: 15, zasieg: 1.8
+      };
+      druzyna.push({ ...wzor, x, y, krok: 0 });
+      wymusLimitPomocnikow();
+      dodajLiczbe(x, y - 1, `${wzor.nazwa} dołącza!`, "#22c55e");
+    }
+
+    function przyjmijBron(bronId, x, y) {
+      const nazwa = NAZWY_BRONI[bronId] || bronId;
+      const juzMaBron = gracz.bron1 === bronId || gracz.bron2 === bronId || gracz.posiadaneBronie.includes(bronId);
+
+      if (juzMaBron && druzyna.length > 0) {
+        const celPomocnik = druzyna[gracz.idxUlepszania % druzyna.length];
+        gracz.idxUlepszania++;
+        celPomocnik.tier = (celPomocnik.tier || 1) + 1;
+        celPomocnik.atak = (celPomocnik.atak || 14) + 6;
+        dodajLiczbe(x, y, `${celPomocnik.nazwa} +${nazwa}!`, "#38bdf8");
+        ustawLog(`Duplikat (${nazwa}) trafia do ${celPomocnik.nazwa}! Tier ${celPomocnik.tier}, +6 ATK pomocnika.`, "#38bdf8");
+        return;
+      }
+
+      gracz.posiadaneBronie.push(bronId);
+      if (gracz.klasaId === "barbarzynca") {
+        gracz.atak += 4;
+        dodajLiczbe(x, y, `${nazwa} (+4 ATK)`, "#38bdf8");
+        ustawLog(`Zdobywasz ${nazwa}! Łączny atak rośnie do ${gracz.atak}.`, "#38bdf8");
+      } else {
+        gracz.bron1 = bronId;
+        gracz.atak += 5;
+        dodajLiczbe(x, y, `${nazwa} (+5 ATK)`, "#38bdf8");
+        ustawLog(`Zakładasz broń: ${nazwa}! Twój atak: ${gracz.atak}.`, "#38bdf8");
+      }
+    }
+
+    function wskrzesNajblizszeCialo() {
+      if (koniec || gracz.klasaId !== "nekromanta") return;
+      const idx = ciala.findIndex(c => Math.hypot(c.x - gracz.x, c.y - gracz.y) <= 2.2);
+      if (idx === -1) {
+        return ustawLog("Podejdź bliżej ciała wroga (💀), aby je ożywić!", "#94a3b8");
+      }
+      const c = ciala.splice(idx, 1)[0];
+      const hpPol = Math.max(12, Math.round(c.bazHp / 2));
+      const dmgPol = Math.max(8, Math.round(c.bazAtak / 2));
+
+      nieumarli.push({
+        id: "nieumarly_" + Date.now() + "_" + nieumarli.length,
+        nazwa: "Ożywiony " + c.nazwa,
+        x: c.x, y: c.y,
+        hp: hpPol, maxHp: hpPol,
+        atak: dmgPol, zasieg: 1.8,
+        kolor: "#2dd4bf", akcent: "#99f6e4", skala: 0.92, krok: 0,
+        czySzkielet: c.rodzaj?.typ === "szkielet",
+        czyZombie: c.rodzaj?.typ === "zombie"
+      });
+
+      wymusLimitPomocnikow();
+      dodajLiczbe(c.x, c.y, `Ożywiono (${hpPol} HP / ${dmgPol} DMG)`, "#2dd4bf");
+      ustawLog(`Ożywiasz: ${c.nazwa} (${hpPol} HP, ${dmgPol} DMG). Zostaje z Tobą na kolejne piętra!`, "#2dd4bf");
+      aktualizujHUD();
+    }
+
+    function wykonajKrokPomocnikaKuCelowi(pomocnik, celX, celY, wszyscy) {
+      const opcje = [
+        { dx: 1, dy: 0 },
+        { dx: -1, dy: 0 },
+        { dx: 0, dy: 1 },
+        { dx: 0, dy: -1 },
+        { dx: 1, dy: 1 },
+        { dx: 1, dy: -1 },
+        { dx: -1, dy: 1 },
+        { dx: -1, dy: -1 }
+      ];
+
+      const dostepne = [];
+      for (const op of opcje) {
+        const nx = pomocnik.x + op.dx;
+        const ny = pomocnik.y + op.dy;
+        if (nx < 1 || nx >= COLS - 1 || ny < 1 || ny >= ROWS - 1) continue;
+        if (mapa[ny]?.[nx] !== 1) continue;
+        if (nx === gracz.x && ny === gracz.y) continue;
+        if (wrogowie.some(w => w.x === nx && w.y === ny)) continue;
+        if (wszyscy.some(inny => inny !== pomocnik && inny.x === nx && inny.y === ny)) continue;
+        dostepne.push({ nx, ny, dist: Math.hypot(celX - nx, celY - ny) });
+      }
+
+      if (dostepne.length === 0) return;
+
+      dostepne.sort((a, b) => a.dist - b.dist + (Math.random() - 0.5) * 0.45);
+      const wybor = dostepne[0];
+      if (wybor.nx !== pomocnik.x || wybor.ny !== pomocnik.y) {
+        pomocnik.x = wybor.nx;
+        pomocnik.y = wybor.ny;
+        pomocnik.krok = (pomocnik.krok || 0) + 0.65;
+      }
+    }
+
+    function turaDruzynyINieumarlych() {
+      gracz.tura++;
+      if (gracz.turySzybkosci > 0) gracz.turySzybkosci--;
+      odswiezCdSekundy();
+
+      const wszyscy = [...druzyna, ...nieumarli];
+      for (let i = 0; i < wszyscy.length; i++) {
+        const s = wszyscy[i];
+        s.tier = s.tier || 1;
+        const bazAtak = Math.max(s.atak || 14, 13 + pietro * 2);
+        const dmg = bazAtak + (s.tier - 1) * 6;
+        const zasieg = s.zasieg || 1.8;
+
+        let najlepszyIdx = -1;
+        let najlepszyDist = Infinity;
+        for (let wIdx = 0; wIdx < wrogowie.length; wIdx++) {
+          const w = wrogowie[wIdx];
+          if (widocznosc[w.y]?.[w.x] !== 2) continue;
+          const d = Math.hypot(w.x - s.x, w.y - s.y);
+          if (d < najlepszyDist) {
+            najlepszyDist = d;
+            najlepszyIdx = wIdx;
+          }
+        }
+
+        const dystansOdGracza = Math.hypot(gracz.x - s.x, gracz.y - s.y);
+
+        if (najlepszyIdx !== -1 && najlepszyDist <= 7.5 && dystansOdGracza <= 8.5) {
+          const celW = wrogowie[najlepszyIdx];
+          if (najlepszyDist > zasieg) {
+            wykonajKrokPomocnikaKuCelowi(s, celW.x, celW.y, wszyscy);
+          } else if (Math.random() < 0.35) {
+            wykonajKrokPomocnikaKuCelowi(s, celW.x, celW.y, wszyscy);
+          }
+        } else if (dystansOdGracza > 2.2) {
+          const kat = (i * 2.1) + gracz.tura * 0.65 + (Math.random() - 0.5) * 0.9;
+          const celX = Math.max(1, Math.min(COLS - 2, Math.round(gracz.x + Math.cos(kat) * 2)));
+          const celY = Math.max(1, Math.min(ROWS - 2, Math.round(gracz.y + Math.sin(kat) * 2)));
+          wykonajKrokPomocnikaKuCelowi(s, celX, celY, wszyscy);
+        } else if (Math.random() < 0.65) {
+          const kat = Math.random() * Math.PI * 2;
+          const celX = Math.max(1, Math.min(COLS - 2, Math.round(gracz.x + Math.cos(kat) * 2)));
+          const celY = Math.max(1, Math.min(ROWS - 2, Math.round(gracz.y + Math.sin(kat) * 2)));
+          wykonajKrokPomocnikaKuCelowi(s, celX, celY, wszyscy);
+        }
+
+        let celPoRuchuIdx = -1;
+        let celPoRuchuDist = Infinity;
+        for (let wIdx = 0; wIdx < wrogowie.length; wIdx++) {
+          const w = wrogowie[wIdx];
+          if (widocznosc[w.y]?.[w.x] !== 2) continue;
+          const d = Math.hypot(w.x - s.x, w.y - s.y);
+          if (d <= zasieg && d < celPoRuchuDist) {
+            celPoRuchuDist = d;
+            celPoRuchuIdx = wIdx;
+          }
+        }
+
+        if (celPoRuchuIdx !== -1) {
+          const w = wrogowie[celPoRuchuIdx];
+          w.hp -= dmg;
+          w.drganie = 6;
+          dodajLiczbe(w.x, w.y, `-${dmg} (${s.nazwa})`, "#4ade80");
+          if (w.hp <= 0) {
+            obsluzSmiercWroga(celPoRuchuIdx, false);
+          }
+        }
+
+        if (s.id === "medic" && gracz.tura % 2 === 0 && gracz.hp < gracz.maxHp) {
+          const heal = 18 + (s.tier - 1) * 6;
+          gracz.hp = Math.min(gracz.maxHp, gracz.hp + heal);
+          dodajLiczbe(gracz.x, gracz.y, `+${heal} HP`, "#22c55e");
+        } else if (s.id === "child" && gracz.tura % 3 === 0) {
+          const z = 8 + pietro * 3 + (s.tier - 1) * 4;
+          gracz.zloto += z;
+          dodajLiczbe(s.x, s.y, `+${z}g`, "#eab308");
+        }
+      }
+    }
+
+    function ruchGracza(dx, dy) {
+      if (koniec) return;
+      if (dx !== 0 || dy !== 0) gracz.katPatrzenia = Math.atan2(dy, dx);
+
+      const nx = gracz.x + dx;
+      const ny = gracz.y + dy;
+      if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) return;
+      if (mapa[ny][nx] === 0) return;
+
+      if (wrogowie.some(w => w.x === nx && w.y === ny)) {
+        ustawLog("Na drodze stoi potwór! Kliknij go lub wciśnij BIJ.", "#facc15");
+        return;
+      }
+
+      gracz.x = nx;
+      gracz.y = ny;
+      gracz.krok += 0.65;
+
+      const idx = przedmioty.findIndex(p => p.x === nx && p.y === ny);
+      if (idx !== -1) {
+        const p = przedmioty.splice(idx, 1)[0];
+        if (p.typ === "zloto") {
+          const kwota = 15 + pietro * 5;
+          gracz.zloto += kwota;
+          dodajLiczbe(nx, ny, `+${kwota} złota`, "#eab308");
+          ustawLog(`Podnosisz złoto: +${kwota}!`, "#eab308");
+        } else if (p.typ === "eliksir_hp") {
+          gracz.eq.hp++;
+          dodajLiczbe(nx, ny, "+Eliksir HP", "#4ade80");
+          ustawLog("Dodano Eliksir HP do ekwipunku (TAB).", "#4ade80");
+        } else if (p.typ === "eliksir_szybkosci") {
+          gracz.eq.szybkosc++;
+          dodajLiczbe(nx, ny, "+Eliksir Szybkości", "#38bdf8");
+          ustawLog("Dodano Eliksir Szybkości do ekwipunku (TAB).", "#38bdf8");
+        } else if (p.typ === "bron") {
+          przyjmijBron(p.bron, nx, ny);
+        }
+      }
+
+      if (gracz.x === schody.x && gracz.y === schody.y) {
+        if (czySchodyZablokowane()) {
+          ustawLog("Schody zablokowane! Najpierw pokonaj Bossa na tym piętrze!", "#ef4444");
+        } else {
+          pietro++;
+          gracz.hp = Math.min(gracz.maxHp, gracz.hp + 15);
+          if (sprawdzWygrana()) return;
+          ustawLog(`Wchodzisz na piętro ${pietro}! Nowi wrogowie: ${pobierzTypPotwora(pietro).nazwa}.`, "#a855f7");
+          generujPietro();
+          return;
+        }
+      }
+
+      const powtorzRuch = gracz.turySzybkosci > 0 && !gracz.dodatkowyRuchZuzyty;
+      if (powtorzRuch) {
+        gracz.dodatkowyRuchZuzyty = true;
+      } else {
+        gracz.dodatkowyRuchZuzyty = false;
+        ruchWrogow();
+        turaDruzynyINieumarlych();
+      }
+
+      odkryjOkolice(4);
+      aktualizujKamere();
+      aktualizujHUD();
+    }
+
+    function obsluzSmiercWroga(indeks, czyOdGracza = true) {
+      const wrog = wrogowie.splice(indeks, 1)[0];
+      if (!wrog) return;
+
+      const lup = wrog.czyBoss ? 80 + pietro * 15 : 10 + pietro * 5;
+      gracz.zloto += lup;
+      dodajLiczbe(wrog.x, wrog.y, `+${lup}g`, "#eab308");
+
+      if (gracz.klasaId === "nekromanta" && !wrog.czyBoss && Math.random() < 0.65) {
+        ciala.push({
+          x: wrog.x, y: wrog.y,
+          nazwa: wrog.rodzaj?.nazwa || "Istota",
+          bazHp: wrog.maxHp, bazAtak: wrog.atak,
+          rodzaj: wrog.rodzaj
+        });
+        dodajLiczbe(wrog.x, wrog.y - 0.6, "Zostało ciało (F)", "#2dd4bf");
+      }
+
+      if (wrog.czyBoss) {
+        uwolnijNowegoTeammate(wrog.x, wrog.y);
+        przedmioty.push({ x: wrog.x, y: wrog.y, typ: "eliksir_hp" });
+        ustawLog(`BOSS POKONANY! Nowy towarzysz w drużynie i schody odblokowane! (+${lup} złota)`, "#22c55e");
+      } else if (czyOdGracza) {
+        ustawLog(`Wróg pokonany! (+${lup} złota)`, "#22c55e");
+      }
+    }
+
+    function atakujWroga(wrog, reka = 1) {
+      if (koniec || !wrog) return;
+      const indeks = wrogowie.indexOf(wrog);
+      if (indeks === -1) return;
+
+      if (widocznosc[wrog.y]?.[wrog.x] !== 2) {
+        return ustawLog("Nie widzisz tego celu wystarczająco wyraźnie!", "#9ca3af");
+      }
+
+      odswiezCdSekundy();
+      const teraz = performance.now();
+      const bronUzyta = reka === 2 && gracz.bron2 ? gracz.bron2 : gracz.bron1;
+      const jestReka2 = reka === 2 && !!gracz.bron2;
+      const koniecCd = jestReka2 ? cd2Koniec : cd1Koniec;
+
+      if (koniecCd > teraz) {
+        const zostalo = ((koniecCd - teraz) / 1000).toFixed(1);
+        return ustawLog(`${NAZWY_BRONI[bronUzyta] || "Broń"} odnawia się jeszcze ${zostalo}s!`, "#facc15");
+      }
+
+      const dystansowy = bronUzyta.includes("luk") || bronUzyta.includes("rozdzka") || bronUzyta.includes("kostur") || bronUzyta.includes("proca");
+      const odleglosc = Math.hypot(wrog.x - gracz.x, wrog.y - gracz.y);
+      const maxZasieg = dystansowy ? 5.5 : 1.9;
+      if (odleglosc > maxZasieg) {
+        return ustawLog(dystansowy ? "Cel jest poza zasięgiem tej broni!" : "Potwór jest za daleko!", "#f97316");
+      }
+
+      if (gracz.klasaId === "barbarzynca") {
+        if (jestReka2) cd2Koniec = teraz + CZAS_CD_2;
+        else cd1Koniec = teraz + CZAS_CD_1;
+      } else {
+        cd1Koniec = teraz + CZAS_CD_1;
+      }
+      odswiezCdSekundy();
+
+      dodajEfektAtaku(wrog.x, wrog.y, bronUzyta, false);
+      wrog.drganie = 8;
+
+      const czyKryt = Math.random() < (bronUzyta.includes("topor") ? 0.35 : 0.22);
+      const mnoznik = bronUzyta.includes("rozdzka") || bronUzyta.includes("kostur") ? 1.25 : bronUzyta.includes("topor") ? 1.2 : 1.05;
+      let zadane = Math.round(gracz.atak * mnoznik);
+      if (czyKryt) zadane *= 2;
+      if (efektyAtaku.length > 0) efektyAtaku[efektyAtaku.length - 1].czyKryt = czyKryt;
+
+      wrog.hp -= zadane;
+      dodajLiczbe(wrog.x, wrog.y, czyKryt ? `-${zadane}!` : `-${zadane}`, czyKryt ? "#fde047" : "#fb923c");
+
+      if (wrog.hp <= 0) {
+        obsluzSmiercWroga(indeks, true);
+      } else {
+        ustawLog(`${czyKryt ? "KRYTYK! " : ""}${NAZWY_BRONI[bronUzyta]} zadaje ${zadane} obr.! (HP: ${wrog.hp}/${wrog.maxHp})`, "#38bdf8");
+      }
+
+      aktualizujHUD();
+    }
+
+    function atakPrzyciskiemTel() {
+      if (koniec) return;
+      const widoczni = wrogowie
+        .filter(w => widocznosc[w.y]?.[w.x] === 2)
+        .sort((a, b) => Math.hypot(a.x - gracz.x, a.y - gracz.y) - Math.hypot(b.x - gracz.x, b.y - gracz.y));
+
+      if (widoczni.length === 0) {
+        return ustawLog("Brak widocznego wroga w pobliżu!", "#94a3b8");
+      }
+
+      let reka = 1;
+      if (gracz.klasaId === "barbarzynca" && gracz.cd1 > 0 && gracz.cd2 === 0) reka = 2;
+      atakujWroga(widoczni[0], reka);
+    }
+
+    function ruchWrogow() {
+      if (koniec) return;
+      for (let i = 0; i < wrogowie.length; i++) {
+        const w = wrogowie[i];
+        if (!w || widocznosc[w.y]?.[w.x] !== 2) continue;
+
+        const dist = Math.hypot(gracz.x - w.x, gracz.y - w.y);
+        if (dist <= 1.45) {
+          const cios = Math.max(4, w.atak);
+          gracz.hp -= cios;
+          dodajLiczbe(gracz.x, gracz.y, `-${cios}`, "#ef4444");
+          ustawLog(`${w.czyBoss ? (w.nazwaBossa || "Boss") : (w.rodzaj?.nazwa || "Wróg")} zadaje Ci ${cios} obr.!`, "#ef4444");
+          if (gracz.hp <= 0) {
+            gracz.hp = 0;
+            koniec = true;
+            ustawLog("Poległeś w lochach! Kliknij 'Zmiana klasy / Nowa gra'.", "#ef4444");
+            aktualizujHUD();
+            return;
+          }
+        } else if (dist <= 5.5) {
+          const dx = Math.abs(gracz.x - w.x) > Math.abs(gracz.y - w.y) ? Math.sign(gracz.x - w.x) : 0;
+          const dy = dx === 0 ? Math.sign(gracz.y - w.y) : 0;
+          const nx = w.x + dx;
+          const ny = w.y + dy;
+          if (mapa[ny]?.[nx] === 1 && !(nx === gracz.x && ny === gracz.y) && !wrogowie.some(inny => inny.x === nx && inny.y === ny)) {
+            w.x = nx;
+            w.y = ny;
+            w.krok += 0.55;
+          }
+        }
+      }
+    }
+
+    function impulsOgnia() {
+      if (koniec) return;
+      if (gracz.zloto < 15) return ustawLog("Potrzebujesz 15 złota na Impuls Ognia!", "#9ca3af");
+      gracz.zloto -= 15;
+      odkryjOkolice(6);
+      let trafieni = 0;
+      for (let i = wrogowie.length - 1; i >= 0; i--) {
+        const w = wrogowie[i];
+        if (Math.hypot(w.x - gracz.x, w.y - gracz.y) <= 3.5) {
+          const obr = gracz.atak + 10;
+          w.hp -= obr; w.drganie = 8; trafieni++;
+          dodajLiczbe(w.x, w.y, `-${obr}!`, "#f97316");
+          if (w.hp <= 0) obsluzSmiercWroga(i, true);
+        }
+      }
+      ustawLog(`Impuls ognia trafił ${trafieni} wrogów!`, "#f97316");
+      aktualizujHUD();
+    }
+
+    function przelaczEkwipunek() {
+      document.getElementById("panelEq").classList.toggle("ukryte");
+      ekwipunekOtwarty = !ekwipunekOtwarty;
+    }
+
+    function uzyjEliksiru(rodzaj) {
+      if (koniec) return;
+      if (rodzaj === "hp") {
+        if (gracz.eq.hp <= 0) return ustawLog("Brak Eliksirów HP w ekwipunku!", "#94a3b8");
+        gracz.eq.hp--;
+        gracz.hp = Math.min(gracz.maxHp, gracz.hp + 40);
+        dodajLiczbe(gracz.x, gracz.y, "+40 HP", "#4ade80");
+        ustawLog("Użyto Eliksiru HP (+40 HP)!", "#4ade80");
+      } else if (rodzaj === "szybkosc") {
+        if (gracz.eq.szybkosc <= 0) return ustawLog("Brak Eliksirów Szybkości w ekwipunku!", "#94a3b8");
+        gracz.eq.szybkosc--;
+        gracz.turySzybkosci += 5;
+        dodajLiczbe(gracz.x, gracz.y, "SZYBKOŚĆ x2!", "#38bdf8");
+        ustawLog("Aktywowano Eliksir Szybkości na 5 tur!", "#38bdf8");
+      }
+      aktualizujHUD();
+    }
+
+    function kupEliksirDoEq(rodzaj) {
+      if (koniec) return;
+      const koszt = rodzaj === "hp" ? 25 : 30;
+      if (gracz.zloto < koszt) return ustawLog(`Potrzebujesz ${koszt} złota!`, "#94a3b8");
+      gracz.zloto -= koszt;
+      if (rodzaj === "hp") gracz.eq.hp++;
+      else gracz.eq.szybkosc++;
+      ustawLog(`Kupiono eliksir do ekwipunku (-${koszt} złota).`, "#4ade80");
+      aktualizujHUD();
+    }
+
+    function uleczZaZloto() {
+      if (koniec) return;
+      if (gracz.hp >= gracz.maxHp) return ustawLog("Masz już pełne życie!", "#4ade80");
+      if (gracz.zloto < 30) return ustawLog("Potrzebujesz 30 złota, aby kupić eliksir!", "#9ca3af");
+      gracz.zloto -= 30;
+      gracz.hp = Math.min(gracz.maxHp, gracz.hp + 45);
+      dodajLiczbe(gracz.x, gracz.y, "+45 HP", "#4ade80");
+      ustawLog("Wypijasz eliksir za 30 złota (+45 HP)!", "#4ade80");
+      aktualizujHUD();
+    }
+
+    function rysujSciane(x, y, widoczny) {
+      const px = (x - kameraX) * TILE, py = y * TILE;
+      ctx.fillStyle = widoczny ? "#2b2a33" : "#16161b";
+      ctx.fillRect(px, py, TILE, TILE);
+      ctx.strokeStyle = widoczny ? "#454352" : "#222229";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 1, py + 1, TILE - 2, TILE / 2 - 1);
+      ctx.strokeRect(px + 1, py + TILE / 2, TILE / 2 - 1, TILE / 2 - 1);
+      ctx.strokeRect(px + TILE / 2, py + TILE / 2, TILE / 2 - 1, TILE / 2 - 1);
+    }
+
+    function rysujPodloge(x, y, widoczny) {
+      const px = (x - kameraX) * TILE, py = y * TILE;
+      ctx.fillStyle = widoczny ? "#1c222d" : "#0e1218";
+      ctx.fillRect(px, py, TILE, TILE);
+      ctx.strokeStyle = widoczny ? "#273040" : "#151b24";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(px + 0.5, py + 0.5, TILE - 1, TILE - 1);
+    }
+
+    function rysujSchody(x, y) {
+      const px = (x - kameraX) * TILE, py = y * TILE;
+      const zablokowane = czySchodyZablokowane();
+      ctx.fillStyle = zablokowane ? "#3f1d2e" : "#312e81";
+      ctx.fillRect(px + 4, py + 4, TILE - 8, TILE - 8);
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = zablokowane ? (i % 2 === 0 ? "#fda4af" : "#be123c") : (i % 2 === 0 ? "#a5b4fc" : "#6366f1");
+        ctx.fillRect(px + 6 + i * 2, py + 7 + i * 5, TILE - 12 - i * 3, 4);
+      }
+    }
+
+    function rysujZloto(x, y) {
+      const cx = (x - kameraX) * TILE + TILE / 2, cy = y * TILE + TILE / 2;
+      for (const [ox, oy] of [[-4, 3], [4, 3], [0, -2]]) {
+        ctx.fillStyle = "#eab308";
+        ctx.beginPath(); ctx.ellipse(cx + ox, cy + oy, 5, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function rysujEliksir(x, y, kolor = "#ef4444") {
+      const cx = (x - kameraX) * TILE + TILE / 2, cy = y * TILE + TILE / 2;
+      ctx.fillStyle = "#d97706"; ctx.fillRect(cx - 2.5, cy - 11, 5, 4);
+      ctx.fillStyle = kolor; ctx.beginPath(); ctx.arc(cx, cy + 2, 7.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function rysujBronNaMapie(x, y, typBroni) {
+      const cx = (x - kameraX) * TILE + TILE / 2, cy = y * TILE + TILE / 2;
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.strokeStyle = typBroni.includes("diament") ? "#38bdf8" : typBroni.includes("luk") ? "#d97706" : "#e2e8f0";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-7, 7); ctx.lineTo(7, -7); ctx.stroke();
+      ctx.restore();
+    }
+
+    function rysujCialo(c) {
+      const cx = (c.x - kameraX) * TILE + TILE / 2;
+      const cy = c.y * TILE + TILE / 2;
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.fillStyle = "#475569";
+      ctx.beginPath(); ctx.ellipse(0, 2, 10, 5.5, 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath(); ctx.arc(-6, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function rysujChodzacaPostac(cx, cy, kolorCiala, kolorGlowy, krok, skala = 1, akcent = null, czySzkielet = false, czyZombie = false) {
+      const wychylenie = Math.sin(krok * 3) * 4;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(skala, skala);
+
+      ctx.strokeStyle = czySzkielet ? "#e2e8f0" : "#cbd5e1";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-2.5, 3); ctx.lineTo(-3 - wychylenie * 0.5, 11);
+      ctx.moveTo(2.5, 3); ctx.lineTo(3 + wychylenie * 0.5, 11);
+      ctx.stroke();
+
+      ctx.fillStyle = kolorCiala;
+      ctx.beginPath(); ctx.roundRect(-6, -4, 12, 8, 3); ctx.fill();
+
+      ctx.strokeStyle = kolorCiala;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      if (czyZombie) {
+        ctx.moveTo(5, -2); ctx.lineTo(11, -2 + wychylenie * 0.3);
+      } else {
+        ctx.moveTo(-5, -2); ctx.lineTo(-8, 3 - wychylenie * 0.3);
+        ctx.moveTo(5, -2); ctx.lineTo(8, 3 + wychylenie * 0.3);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = kolorGlowy;
+      ctx.beginPath(); ctx.arc(0, -8, 5.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = czySzkielet ? "#ef4444" : "#0f172a";
+      ctx.beginPath();
+      ctx.arc(-2, -8.5, 1.3, 0, Math.PI * 2);
+      ctx.arc(2.2, -8.5, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (akcent) {
+        ctx.fillStyle = akcent;
+        ctx.beginPath(); ctx.arc(0, -13.5, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function rysujSojusznika(s) {
+      const cx = (s.x - kameraX) * TILE + TILE / 2;
+      const cy = s.y * TILE + TILE / 2;
+      rysujChodzacaPostac(cx, cy, s.kolor, "#fde68a", s.krok || 0, s.skala || 0.92, s.akcent, s.czySzkielet, s.czyZombie);
+    }
+
+    function rysujPotwora(w) {
+      let przesX = 0, przesY = 0;
+      if (w.drganie > 0) { przesX = (Math.random() - 0.5) * 5; przesY = (Math.random() - 0.5) * 5; w.drganie--; }
+      const cx = (w.x - kameraX) * TILE + TILE / 2 + przesX;
+      const cy = w.y * TILE + TILE / 2 + przesY;
+      const info = w.rodzaj || pobierzTypPotwora(pietro);
+      const skala = w.czyBoss ? 1.3 : 1;
+
+      if (info.typ === "diablik" || w.czyBoss) {
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(skala, skala);
+        ctx.strokeStyle = info.akcent; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-4, -11); ctx.lineTo(-8, -16); ctx.moveTo(4, -11); ctx.lineTo(8, -16); ctx.stroke();
+        ctx.restore();
+      }
+
+      rysujChodzacaPostac(
+        cx, cy,
+        w.czyBoss ? "#7e22ce" : info.kolor,
+        info.typ === "szkielet" ? "#f1f5f9" : info.kolor,
+        w.krok || 0, skala,
+        w.czyBoss ? (w.korona || "#facc15") : null,
+        info.typ === "szkielet", info.typ === "zombie"
+      );
+
+      const px = (w.x - kameraX) * TILE, py = w.y * TILE;
+      const pasekSzer = w.czyBoss ? 34 : 24, pasekX = px + TILE / 2 - pasekSzer / 2, pasekY = py - 11;
+      ctx.fillStyle = "rgba(0,0,0,0.85)"; ctx.fillRect(pasekX - 1, pasekY - 1, pasekSzer + 2, 5);
+      ctx.fillStyle = w.czyBoss ? "#c084fc" : "#ef4444";
+      ctx.fillRect(pasekX, pasekY, pasekSzer * Math.max(0, w.hp / w.maxHp), 3);
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px Arial"; ctx.textAlign = "center";
+      ctx.fillText(`${w.czyBoss ? "BOSS " : ""}${Math.max(0, w.hp)}/${w.maxHp}`, px + TILE / 2, pasekY - 3);
+    }
+
+    function rysujBohatera() {
+      if (!gracz.klasaId) return;
+      const kl = KLASY[gracz.klasaId] || KLASY.wojownik;
+      const cx = (gracz.x - kameraX) * TILE + TILE / 2, cy = gracz.y * TILE + TILE / 2;
+      rysujChodzacaPostac(cx, cy, kl.kolor, "#fed7aa", gracz.krok || 0, 1, "#facc15");
+
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(gracz.katPatrzenia || 0);
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(17, 0); ctx.stroke();
+      ctx.restore();
+    }
+
+    function rysujEfektyAtaku() {
+      for (let i = efektyAtaku.length - 1; i >= 0; i--) {
+        const ef = efektyAtaku[i];
+        ef.postep++;
+        const t = ef.postep / ef.maxCzas;
+        const sx = ef.startX - kameraX * TILE;
+        const ex = ef.endX - kameraX * TILE;
+        if (ef.typ === "ciecie") {
+          ctx.save(); ctx.translate(ex, ef.endY); ctx.rotate(ef.kat);
+          ctx.globalAlpha = Math.max(0, 1 - t);
+          ctx.strokeStyle = ef.czyKryt ? "#fde047" : "#ffffff";
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(0, 0, 14, -1.1 + t * 0.6, 1.1 + t * 0.6); ctx.stroke();
+          ctx.restore();
+        } else {
+          const ax = sx + (ex - sx) * Math.min(1, t * 1.4);
+          const ay = ef.startY + (ef.endY - ef.startY) * Math.min(1, t * 1.4);
+          ctx.save(); ctx.translate(ax, ay); ctx.rotate(ef.kat);
+          ctx.strokeStyle = "#fde047"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(7, 0); ctx.stroke();
+          ctx.restore();
+        }
+        if (ef.postep >= ef.maxCzas) efektyAtaku.splice(i, 1);
+      }
+    }
+
+    function rysuj() {
+      ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (mapa.length > 0) {
+        for (let y = 0; y < ROWS; y++) {
+          for (let vx = 0; vx < WIDOK_COLS; vx++) {
+            const x = vx + kameraX;
+            if (x < 0 || x >= COLS) continue;
+            const stan = widocznosc[y]?.[x];
+            if (!stan) continue;
+            if (mapa[y][x] === 0) rysujSciane(x, y, stan === 2);
+            else rysujPodloge(x, y, stan === 2);
+          }
+        }
+
+        if (widocznosc[schody.y]?.[schody.x] > 0) rysujSchody(schody.x, schody.y);
+
+        for (let c of ciala) {
+          if (widocznosc[c.y]?.[c.x] > 0) rysujCialo(c);
+        }
+
+        for (let p of przedmioty) {
+          if (!widocznosc[p.y]?.[p.x]) continue;
+          if (p.typ === "zloto") rysujZloto(p.x, p.y);
+          else if (p.typ === "eliksir_hp") rysujEliksir(p.x, p.y, "#ef4444");
+          else if (p.typ === "eliksir_szybkosci") rysujEliksir(p.x, p.y, "#38bdf8");
+          else rysujBronNaMapie(p.x, p.y, p.bron);
+        }
+
+        for (let s of [...druzyna, ...nieumarli]) {
+          rysujSojusznika(s);
+        }
+
+        for (let w of wrogowie) {
+          if (widocznosc[w.y]?.[w.x] === 2) rysujPotwora(w);
+        }
+
+        rysujBohatera();
+        rysujEfektyAtaku();
+
+        for (let i = latajaceLiczby.length - 1; i >= 0; i--) {
+          const l = latajaceLiczby[i];
+          ctx.save(); ctx.globalAlpha = Math.min(1, l.zycie / 25); ctx.fillStyle = l.kolor;
+          ctx.font = "bold 14px Arial"; ctx.textAlign = "center";
+          ctx.fillText(l.tekst, l.x - kameraX * TILE, l.y); ctx.restore();
+          l.y -= 0.7; l.zycie--;
+          if (l.zycie <= 0) latajaceLiczby.splice(i, 1);
+        }
+
+        if (!koniec && !document.getElementById("ekranGry").classList.contains("ukryte")) {
+          document.getElementById("czasSpeedrun").textContent = pobierzCzasSpeedrunu();
+        }
+
+        if (koniec && !wygrana) {
+          ctx.fillStyle = "rgba(0,0,0,0.78)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#ef4444"; ctx.font = "bold 32px Arial"; ctx.textAlign = "center";
+          ctx.fillText("KONIEC WYPRAWY", canvas.width / 2, canvas.height / 2 - 12);
+          ctx.fillStyle = "white"; ctx.font = "18px Arial";
+          ctx.fillText(`Piętro ${pietro} | Czas: ${pobierzCzasSpeedrunu()}`, canvas.width / 2, canvas.height / 2 + 24);
+        }
+      }
+
+      requestAnimationFrame(rysuj);
+    }
+
+    function pobierzKratkeZMyszy(e) {
+      const rect = canvas.getBoundingClientRect();
+      const vx = Math.floor(((e.clientX - rect.left) * (canvas.width / rect.width)) / TILE);
+      const y = Math.floor(((e.clientY - rect.top) * (canvas.height / rect.height)) / TILE);
+      return { x: vx + kameraX, y };
+    }
+
+    canvas.addEventListener("mousemove", e => { kursorKratka = pobierzKratkeZMyszy(e); });
+    canvas.addEventListener("mouseleave", () => { kursorKratka = { x: -1, y: -1 }; });
+    canvas.addEventListener("click", e => {
+      const k = pobierzKratkeZMyszy(e);
+      const wrog = wrogowie.find(w => w.x === k.x && w.y === k.y);
+      if (wrog) atakujWroga(wrog, 1);
+    });
+    canvas.addEventListener("contextmenu", e => {
+      e.preventDefault();
+      const k = pobierzKratkeZMyszy(e);
+      const wrog = wrogowie.find(w => w.x === k.x && w.y === k.y);
+      if (wrog) atakujWroga(wrog, 2);
+    });
+
+    const strefaJoy = document.getElementById("joystickStrefa");
+    const galkaJoy = document.getElementById("joystickGalka");
+    let aktywnyJoystick = false;
+    let ostatniKrokJoy = 0;
+
+    function aktualizujJoystick(clientX, clientY) {
+      const rect = strefaJoy.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = 38;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      galkaJoy.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+
+      const teraz = performance.now();
+      if (dist > 14 && teraz - ostatniKrokJoy > 165) {
+        ostatniKrokJoy = teraz;
+        if (Math.abs(dx) > Math.abs(dy)) ruchGracza(Math.sign(dx), 0);
+        else ruchGracza(0, Math.sign(dy));
+      }
+    }
+
+    function resetJoystick() {
+      aktywnyJoystick = false;
+      galkaJoy.style.transform = "translate(-50%, -50%)";
+    }
+
+    strefaJoy.addEventListener("pointerdown", e => {
+      aktywnyJoystick = true;
+      strefaJoy.setPointerCapture(e.pointerId);
+      aktualujJoystick(e.clientX, e.clientY);
+    });
+    strefaJoy.addEventListener("pointermove", e => {
+      if (aktywnyJoystick) aktualizujJoystick(e.clientX, e.clientY);
+    });
+    strefaJoy.addEventListener("pointerup", resetJoystick);
+    strefaJoy.addEventListener("pointercancel", resetJoystick);
+
+    function rozpocznijWybranaGre() {
+      cd1Koniec = 0;
+      cd2Koniec = 0;
+      const kl = KLASY[wybranaKlasaId] || KLASY.wojownik;
+      gracz = {
+        klasaId: kl.id,
+        trudnoscId: wybranaTrudnoscId,
+        x: 2, y: 7,
+        hp: kl.hp, maxHp: kl.hp,
+        atak: kl.atak,
+        zloto: 0,
+        bron1: kl.bron1,
+        bron2: kl.bron2,
+        posiadaneBronie: [kl.bron1, ...(kl.bron2 ? [kl.bron2] : [])],
+        cd1: 0, cd2: 0,
+        turySzybkosci: 0,
+        dodatkowyRuchZuzyty: false,
+        idxUlepszania: 0,
+        katPatrzenia: 0, krok: 0, tura: 0,
+        eq: { hp: 1, szybkosc: 1 }
+      };
+
+      druzyna = kl.startPomocnik ? [{ ...kl.startPomocnik, x: 1, y: 7, krok: 0 }] : [];
+      nieumarli = [];
+      ciala = [];
+      pietro = 1;
+      koniec = false;
+      wygrana = false;
+      czasStartu = performance.now();
+      czasKonca = null;
+
+      document.getElementById("panelWygranej").classList.add("ukryte");
+      document.getElementById("ekranWyboru").classList.add("ukryte");
+      document.getElementById("ekranGry").classList.remove("ukryte");
+
+      ustawLog(`Wyruszasz jako ${kl.nazwa} (${TRUDNOSCI[wybranaTrudnoscId].nazwa})! Powodzenia!`, "#fb923c");
+      generujPietro();
+      aktualizujHUD();
+    }
+
+    document.addEventListener("keydown", e => {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(e.key)) e.preventDefault();
+      if (e.key === "Tab") {
+        przelaczEkwipunek();
+        return;
+      }
+      const k = e.key.toLowerCase();
+      if (k === "arrowup" || k === "w") ruchGracza(0, -1);
+      else if (k === "arrowdown" || k === "s") ruchGracza(0, 1);
+      else if (k === "arrowleft" || k === "a") ruchGracza(-1, 0);
+      else if (k === "arrowright" || k === "d") ruchGracza(1, 0);
+      else if (k === "f") wskrzesNajblizszeCialo();
+      else if (k === "e") {
+        const wid = wrogowie.filter(w => widocznosc[w.y]?.[w.x] === 2).sort((a, b) => Math.hypot(a.x - gracz.x, a.y - gracz.y) - Math.hypot(b.x - gracz.x, b.y - gracz.y));
+        if (wid[0]) atakujWroga(wid[0], 2);
+      }
+    });
+// Aktywność pomocników nawet gdy gracz stoi w miejscu
+    let ostatniRuchGraczaMs = 0;
+    let ostatniKrokPomocnikowMs = 0;
+    const INTERWAL_POMOCNIKOW_BEZ_RUCHU_MS = 850;
+
+    const _oryginalRuchGracza = ruchGracza;
+    ruchGracza = function (dx, dy) {
+      ostatniRuchGraczaMs = performance.now();
+      ostatniKrokPomocnikowMs = ostatniRuchGraczaMs;
+      _oryginalRuchGracza(dx, dy);
+    };
+
+    const _oryginalRozpocznijGre = rozpocznijWybranaGre;
+    rozpocznijWybranaGre = function () {
+      ostatniRuchGraczaMs = performance.now();
+      ostatniKrokPomocnikowMs = performance.now();
+      _oryginalRozpocznijGre();
+    };
+
+    setInterval(() => {
+      if (koniec || !gracz.klasaId) return;
+      if (document.getElementById("ekranGry")?.classList.contains("ukryte")) return;
+      if ((druzyna.length + nieumarli.length) === 0) return;
+
+      const teraz = performance.now();
+      if (teraz - ostatniRuchGraczaMs < 450) return;
+      if (teraz - ostatniKrokPomocnikowMs < INTERWAL_POMOCNIKOW_BEZ_RUCHU_MS) return;
+
+      ostatniKrokPomocnikowMs = teraz;
+      turaDruzynyINieumarlych();
+      aktualizujHUD();
+    }, 200);
+
+    budujKartyKlas();
+    wybierzTrudnosc(wybranaTrudnoscId);
+    rysuj();
+  </script>
+</body>
+</html>
+  
