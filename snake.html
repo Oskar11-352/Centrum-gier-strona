@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Snake</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    .kontener {
+      background-color: #1e1e1e;
+      padding: 24px;
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(6, 182, 212, 0.15);
+      max-width: 460px;
+      width: 100%;
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      color: #06b6d4;
+      text-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+    }
+
+    .statystyki {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      background-color: #121212;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    canvas {
+      background-color: #0a0a0a;
+      border: 2px solid #06b6d4;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.25);
+    }
+
+    .instrukcja {
+      color: #aaaaaa;
+      font-size: 14px;
+      margin-top: 12px;
+      margin-bottom: 18px;
+    }
+
+    .przyciski {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 22px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.9;
+    }
+
+    .btn-start {
+      background-color: #06b6d4;
+      color: black;
+    }
+
+    .btn-powrot {
+      background-color: #333333;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="kontener">
+    <h1>Neon Snake</h1>
+    
+    <div class="statystyki">
+      <span>Wynik: <span id="wynik" style="color: #06b6d4;">0</span></span>
+      <span>Rekord: <span id="rekord" style="color: #eab308;">0</span></span>
+    </div>
+
+    <canvas id="plansza" width="400" height="400"></canvas>
+
+    <p class="instrukcja">Sterowanie: Strzałki lub klawisze W, A, S, D</p>
+
+    <div class="przyciski">
+      <button class="btn btn-start" id="btnStart" onclick="startGry()">Start / Restart</button>
+      <a href="index.html" class="btn btn-powrot">Powrót na stronę główną</a>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("plansza");
+    const ctx = canvas.getContext("2d");
+    const wynikEl = document.getElementById("wynik");
+    const rekordEl = document.getElementById("rekord");
+
+    const rozmiarSiatki = 20;
+    const iloscKratek = canvas.width / rozmiarSiatki;
+
+    let waz = [];
+    let jedzenie = { x: 0, y: 0 };
+    let dx = 0;
+    let dy = 0;
+    let nastepnyDx = 0;
+    let nastepnyDy = 0;
+    let wynik = 0;
+    let rekord = localStorage.getItem("neonSnakeRekord") || 0;
+    let interwalGry = null;
+    let graAktywna = false;
+
+    rekordEl.textContent = rekord;
+
+    function rysujPlanszeStartowa() {
+      ctx.fillStyle = "#0a0a0a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#06b6d4";
+      ctx.font = "bold 22px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("Kliknij Start, aby zagrać!", canvas.width / 2, canvas.height / 2);
+    }
+
+    function losujJedzenie() {
+      jedzenie = {
+        x: Math.floor(Math.random() * iloscKratek),
+        y: Math.floor(Math.random() * iloscKratek)
+      };
+
+      // Upewnij się, że jedzenie nie pojawi się na wężu
+      for (let segment of waz) {
+        if (segment.x === jedzenie.x && segment.y === jedzenie.y) {
+          losujJedzenie();
+          break;
+        }
+      }
+    }
+
+    function startGry() {
+      clearInterval(interwalGry);
+      waz = [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 }
+      ];
+      dx = 1;
+      dy = 0;
+      nastepnyDx = 1;
+      nastepnyDy = 0;
+      wynik = 0;
+      wynikEl.textContent = wynik;
+      graAktywna = true;
+
+      losujJedzenie();
+      interwalGry = setInterval(aktualizujGre, 100);
+    }
+
+    function aktualizujGre() {
+      if (!graAktywna) return;
+
+      dx = nastepnyDx;
+      dy = nastepnyDy;
+
+      const glowa = { x: waz[0].x + dx, y: waz[0].y + dy };
+
+      // Kolizja ze ścianą
+      if (glowa.x < 0 || glowa.x >= iloscKratek || glowa.y < 0 || glowa.y >= iloscKratek) {
+        koniecGry();
+        return;
+      }
+
+      // Kolizja z własnym ogonem
+      for (let segment of waz) {
+        if (glowa.x === segment.x && glowa.y === segment.y) {
+          koniecGry();
+          return;
+        }
+      }
+
+      waz.unshift(glowa);
+
+      // Zjedzenie punktu
+      if (glowa.x === jedzenie.x && glowa.y === jedzenie.y) {
+        wynik += 10;
+        wynikEl.textContent = wynik;
+        if (wynik > rekord) {
+          rekord = wynik;
+          rekordEl.textContent = rekord;
+          localStorage.setItem("neonSnakeRekord", rekord);
+        }
+        losujJedzenie();
+      } else {
+        waz.pop();
+      }
+
+      rysuj();
+    }
+
+    function rysuj() {
+      // Tło
+      ctx.fillStyle = "#0a0a0a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Delikatna siatka w tle
+      ctx.strokeStyle = "#141414";
+      for (let i = 0; i < canvas.width; i += rozmiarSiatki) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, canvas.height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(canvas.width, i);
+        ctx.stroke();
+      }
+
+      // Neonowe jedzenie
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = "#ec4899";
+      ctx.fillStyle = "#ec4899";
+      ctx.beginPath();
+      ctx.arc(
+        jedzenie.x * rozmiarSiatki + rozmiarSiatki / 2,
+        jedzenie.y * rozmiarSiatki + rozmiarSiatki / 2,
+        rozmiarSiatki / 2.4,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+
+      // Wąż
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = "#06b6d4";
+      waz.forEach((segment, index) => {
+        ctx.fillStyle = index === 0 ? "#ffffff" : "#06b6d4";
+        ctx.fillRect(
+          segment.x * rozmiarSiatki + 1,
+          segment.y * rozmiarSiatki + 1,
+          rozmiarSiatki - 2,
+          rozmiarSiatki - 2
+        );
+      });
+
+      ctx.shadowBlur = 0;
+    }
+
+    function koniecGry() {
+      graAktywna = false;
+      clearInterval(interwalGry);
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#ef4444";
+      ctx.font = "bold 28px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("KONIEC GRY!", canvas.width / 2, canvas.height / 2 - 15);
+
+      ctx.fillStyle = "white";
+      ctx.font = "18px Arial";
+      ctx.fillText("Twój wynik: " + wynik, canvas.width / 2, canvas.height / 2 + 20);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      // Blokada przewijania strony strzałkami
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+      }
+
+      const klawisz = e.key.toLowerCase();
+
+      if ((klawisz === "arrowup" || klawisz === "w") && dy === 0) {
+        nastepnyDx = 0;
+        nastepnyDy = -1;
+      } else if ((klawisz === "arrowdown" || klawisz === "s") && dy === 0) {
+        nastepnyDx = 0;
+        nastepnyDy = 1;
+      } else if ((klawisz === "arrowleft" || klawisz === "a") && dx === 0) {
+        nastepnyDx = -1;
+        nastepnyDy = 0;
+      } else if ((klawisz === "arrowright" || klawisz === "d") && dx === 0) {
+        nastepnyDx = 1;
+        nastepnyDy = 0;
+      }
+    });
+
+    rysujPlanszeStartowa();
+  </script>
+</body>
+</html>
